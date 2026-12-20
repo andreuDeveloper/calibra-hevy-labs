@@ -1,0 +1,29 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Local data and secrets
+*.db
+*.db-shm
+*.db-wal
+src/Calibra.Web/keys/
+appsettings.*.local.json
+.env
+
+# Angular build output copied into the API
+src/Calibra.Web/wwwroot/
+
+# Node / Angular
+node_modules/
+client/.angular/
+client/dist/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

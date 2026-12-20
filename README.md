@@ -4,6 +4,45 @@
 
 Built for **Hevy Labs** (First Edition, 2026). Submissions close **16 January 2027, 23:59 PST**.
 
+## Quick start
+
+**Requirements:** .NET SDK 10, Node.js 22+.
+
+```powershell
+# 1. Build the Angular client into src/Calibra.Web/wwwroot
+cd client; npm install; npx ng build; cd ..
+
+# 2. Run the API (serves the client too) on http://localhost:5000
+dotnet run --project src/Calibra.Web --launch-profile http
+```
+
+Open http://localhost:5000 and choose **Try it with sample data**. The demo needs no Hevy account: it creates ten months of sample workouts with a gym change, two rowing stations used alternately and a few `#matrix` tags, and its "Hevy" is a local copy, so tag writing can be tried safely.
+
+For front-end work with live reload, run the API as above and `npx ng serve` in `client/` (http://localhost:4200, proxied to the API).
+
+Tests: `dotnet test` (domain logic, tag editing and the Hevy PUT body round trip).
+
+### Connecting real Hevy accounts
+
+1. Create an OAuth app at [developers.hevy.com/apps](https://developers.hevy.com/apps):
+   - **Name:** e.g. *Calibra for Hevy* (present it as a companion, never as endorsed by Hevy).
+   - **Redirect URIs:** `{your origin}/auth/callback`, e.g. `https://localhost:5001/auth/callback` (API on https), `http://localhost:4200/auth/callback` (ng serve) and the production URL.
+   - **Scopes:** `modify-workout` (includes `read-workout`) and `read-exercise`.
+   - **Webhook URL** (optional, public URL only): `{your origin}/webhooks/hevy`.
+2. Store the credentials outside the repository:
+   ```powershell
+   dotnet user-secrets --project src/Calibra.Web set "Hevy:ClientId" "<client id>"
+   ```
+   ```powershell
+   dotnet user-secrets --project src/Calibra.Web set "Hevy:ClientSecret" "<client secret>"
+   ```
+   In production use environment variables `Hevy__ClientId` and `Hevy__ClientSecret`.
+3. The app works for up to 10 Hevy accounts straight away. **Apply for review** in the portal before the judges test it.
+
+### Deploying
+
+`docker build -t calibra .` builds the client, runs the tests and publishes the API. The container listens on port 8080 and keeps the SQLite database and data-protection keys in `/data` (mount a volume there). For PostgreSQL set `Database__Provider=postgres` and `ConnectionStrings__Default`. Any HTTPS host works (Railway, Fly.io, Azure App Service, a VPS).
+
 ---
 
 ## 1. The problem
@@ -76,18 +115,20 @@ Because the tag ends up in Hevy, the next sync reads it like any other tag: Hevy
 
 ### MVP (competition)
 
-- [ ] Sign in with Hevy (OAuth) and sync workout history.
-- [ ] Read `#brand[-model]` tags from exercise notes.
-- [ ] **Brands section:** preloaded list of common brands, models, and the option to add your own.
-- [ ] Per-exercise profiles: base + specific, linked to a brand, model or a particular machine.
-- [ ] Exercise page: tabs per profile, chart, history and real PRs.
-- [ ] Unified view: one continuous progress line, converted with the factors.
-- [ ] Conversion factor between profiles, with a confidence level.
-- [ ] Converter: "40 kg on X → start with ~25 kg on Y".
-- [ ] Detection of machine or gym changes in past history.
-- [ ] Review screen for uncertain sessions, with one-tap reassignment.
-- [ ] Write confirmed tags into Hevy exercise notes (single or bulk with preview, with undo).
-- [ ] Demo mode with sample data for users without history.
+- [x] Sign in with Hevy (OAuth) and sync workout history (full import, then `/workouts/events`, webhooks and a periodic sync).
+- [x] Read `#brand[-model]` tags from exercise notes, with aliases and typo suggestions.
+- [x] **Machines section:** profiles grouped by brand, with a preloaded list of common brands suggested when creating a profile.
+- [x] Per-exercise profiles: base + specific, with brand, model, name and tag.
+- [x] Exercise page: tabs per profile, chart, history and real PRs.
+- [x] Unified view: one continuous progress line, converted with the factors.
+- [x] Conversion factor between profiles, with a confidence level.
+- [x] Converter: "40 kg on X → start with ~25 kg on Y".
+- [x] Detection of machine or gym changes in past history.
+- [x] Review screen for gym changes, two-machine alternation, unknown tags and unusual weights.
+- [x] Write confirmed tags into Hevy exercise notes (single or bulk with preview, with undo).
+- [x] Demo mode with sample data for users without history.
+- [ ] Spanish translation.
+- [ ] Test with real Hevy accounts (needs the OAuth app).
 
 ### After the competition
 
@@ -122,7 +163,7 @@ Because the tag ends up in Hevy, the next sync reads it like any other tag: Hevy
       │ trains and tags         │   · Factors          │
       │                         │   · Change detection │
       │                         │   · Tag writer       │
-   [user] ───── web/PWA ──────► │   Blazor / Razor     │
+   [user] ───── Angular SPA ──► │   JSON API + cookie  │
                                 └─────────┬────────────┘
                                           │ EF Core
                                     ┌─────▼─────┐
@@ -130,15 +171,15 @@ Because the tag ends up in Hevy, the next sync reads it like any other tag: Hevy
                                     └───────────┘
 ```
 
-**Proposed stack**
+**Stack**
 
-- **Backend:** ASP.NET Core (latest LTS version of .NET).
-- **Frontend:** Blazor (Server or WebAssembly) or Razor Pages, installable as a PWA.
-- **Data:** EF Core + PostgreSQL or SQL Server (SQLite for development).
-- **Sync:** a `BackgroundService` that fetches new or updated workouts.
-- **Charts:** a Blazor chart library or a lightweight JS component.
-- **Localisation:** English by default, Spanish via `.resx` resources.
-- **Hosting:** any HTTPS host (Azure App Service, Railway, Fly.io, a VPS...).
+- **Backend:** ASP.NET Core on .NET 10 (LTS), minimal APIs. It is required: Hevy's token exchange needs the client secret, refresh tokens are single use, and webhooks are signed with the secret.
+- **Auth:** the server does the OAuth flow, keeps Hevy tokens encrypted (Data Protection) and gives the browser only an HttpOnly session cookie. State-changing API calls need an `X-Calibra` header (CSRF defence).
+- **Frontend:** Angular 22 (standalone components, signals), served by the API from `wwwroot` on the same origin.
+- **Data:** EF Core with SQLite by default, PostgreSQL by configuration. Workouts are cached as Hevy's raw JSON and can always be rebuilt from Hevy.
+- **Sync:** a `BackgroundService` with a queue (one sync at a time, ~3 requests/second to stay under Hevy's shared 1,000 requests / 5 min per IP), plus webhooks and a periodic sync at a random minute.
+- **Charts:** a small dependency-free SVG component.
+- **Hosting:** Docker image, any HTTPS host.
 
 ## 7. Data model
 
@@ -258,29 +299,31 @@ For each machine exercise:
 
 ## 11. Hevy API integration
 
-> Verify everything against the official documentation (developers.hevy.com) before coding.
+Checked against the OpenAPI spec and docs at developers.hevy.com (December 2026).
 
-| Use | Endpoint (indicative) |
-|---|---|
-| Workout history | `GET /v1/workouts` (paginated) |
-| Changes since last sync | `GET /v1/workouts/events` |
-| Exercises and names | `GET /v1/exercise_templates` |
-| History of one exercise | `GET /v1/exercise_history/{exerciseTemplateId}` |
-| Write tags into exercise notes | `GET /v1/workouts/{id}` + `PUT /v1/workouts/{id}` |
-| Routines (post-MVP) | `GET /v1/routines`, `PUT /v1/routines/{id}` |
+| Use | Endpoint | Scope |
+|---|---|---|
+| Workout history | `GET /v1/workouts` (max 10 per page) | `read-workout` |
+| Changes since last sync | `GET /v1/workouts/events?since=` (updated and deleted) | `read-workout` |
+| Exercises and equipment | `GET /v1/exercise_templates` (max 100 per page) | `read-exercise` |
+| Write tags into exercise notes | `GET /v1/workouts/{id}` + `PUT /v1/workouts/{id}` | `modify-workout` |
+| New workout saved | App webhook `workout.created`, signed `Hevy-Signature: sha256=HMAC(body, client secret)` | — |
+| Routines (post-MVP) | `GET /v1/routines`, `PUT /v1/routines/{id}` | `modify-routine` |
 
-Things to keep in mind:
+What the API showed:
 
-- **Routine updates replace the whole routine**: send every exercise and set, or they are lost. Assume the same for workout updates until the documentation proves otherwise.
-- Rest time is set **per exercise**, not per set.
-- There are no delete endpoints: design everything to be idempotent.
-- Scopes: the MVP needs **read and write workouts**, because confirmed tags are written into exercise notes. Explain why on the sign-in screen: *"Calibra only adds the machine tag to an exercise note when you confirm it."*
+- **`PUT /v1/workouts/{id}` replaces the whole workout**: the body is the same as for creating one (title, description, times, `is_private`, exercises with sets). Calibra rebuilds it from a fresh `GET`.
+- **Exercise notes are `pinned_notes`** (a list; `notes` is the deprecated joined string). Sending `pinned_notes` replaces that exercise's notes, so every exercise's notes are sent back.
+- **`is_private` is not in the GET response.** If it is missing, an update would use the default (public). Calibra copies it when present and otherwise asks the user to acknowledge this before writing.
+- **Media and `routine_id` have no field in the PUT body.** Calibra skips workouts with photos or videos. Whether the routine link survives an update is still to be checked with a real account.
+- Tokens: access token valid 1 hour; each refresh token works once. Hevy Pro is not needed for OAuth apps or app webhooks.
+- Rate limits: 1,000 requests per 5 minutes per IP address (shared by every user of the server); 429 has no `Retry-After`.
 - Never commit keys, secrets or tokens to the repository.
 
 ### 11.1 Safe write rules
 
 1. **Confirmed only:** write only after the user confirms in Calibra.
-2. **Fresh read:** fetch the workout from Hevy right before writing, never from the cache, and abort if it changed since the last sync (`updated_at`).
+2. **Fresh read:** fetch the workout from Hevy right before writing, never from the cache, build the update from that copy, and skip an exercise if it no longer matches (it was edited in Hevy).
 3. **Touch only the note:** copy every other field back unchanged (sets, set types, RPE, superset ids, dates, title, description...).
 4. **Idempotent:** if the note already has the tag, do nothing; if it has another Calibra tag, replace only that tag.
 5. **Log before writing:** store a `NoteWrite` with the original note so the change can be undone.
@@ -289,14 +332,15 @@ Things to keep in mind:
 
 ## 12. Checks before starting
 
-- [ ] Read the Hevy Labs **rules**: eligible countries, project ownership, AI usage, categories.
+- [x] Read the Hevy Labs **rules**: one main category per project, judges test with their own accounts, 10 accounts until the integration review.
 - [ ] Read Hevy's **developer terms** (including whether extensions on hevy.com are allowed).
-- [ ] Register the **OAuth app** in the developer portal and check whether an integration review is required (request it early).
-- [ ] Confirm whether OAuth access requires users to have Hevy Pro.
+- [ ] Register the **OAuth app** in the developer portal (see Quick start) and apply for the integration review early.
+- [x] Confirm whether OAuth access requires users to have Hevy Pro: it does not.
 - [ ] Test in the app: are routine notes and pinned notes visible while training? Are they saved with the workout? Are they returned by the API?
-- [ ] Check what the API returns for exercise notes containing `#tags`.
-- [ ] Check the workout update endpoint: does it replace the whole workout? Which fields does it accept? Is anything lost on a round trip?
-- [ ] Check the exact name of the write scope and whether it affects the integration review.
+- [ ] Check what the API returns for exercise notes containing `#tags` (with a real account).
+- [x] Check the workout update endpoint: it replaces the whole workout (see §11).
+- [ ] With a real account: does a PUT keep the routine link and privacy? Write to a test workout first.
+- [x] Check the exact name of the write scope: `modify-workout`.
 
 ## 13. Plan
 
@@ -334,22 +378,41 @@ Based on published information (confirm in the official rules):
 | Hevy API changes | Isolated access layer (`IHevyClient`) and tests with recorded data. |
 | A write corrupts a user's workout | Safe write rules (§11.1): confirmation, fresh read, only the note changes, round-trip tests, `NoteWrite` log with undo. |
 | Users hesitate to grant write access | Clear explanation on sign-in of what is written and when; nothing is written without confirmation. |
+| An update makes a private workout public | Copy `is_private` when Hevy returns it; otherwise the user must acknowledge it in the write dialog. |
+| An update drops photos or videos | Workouts with media are skipped. |
 | Hevy builds it into the app | For the competition this is a plus: it proves the need is real. |
 
-## 16. Repository structure (proposal)
+## 16. Repository structure
 
 ```
+/client                   # Angular app (builds into src/Calibra.Web/wwwroot)
+  src/app/core/           # API client, session, models
+  src/app/pages/          # Welcome, Exercises, Exercise, Review, Converter, Machines, Settings
+  src/app/shared/         # Chart, profile dialog, write-to-Hevy dialog
 /src
-  Calibra.Web/            # Blazor/Razor, PWA
-  Calibra.Core/           # Domain: profiles, tags, factors, change detection
-  Calibra.Infrastructure/ # EF Core, Hevy API client, OAuth
+  Calibra.Core/           # Domain: tags, note editing, e1RM, factors, change detection, demo data
+  Calibra.Infrastructure/ # EF Core, Hevy API client, OAuth tokens, sync, analysis, tag writer
+  Calibra.Web/            # ASP.NET Core host: auth, JSON API, webhook, static client
 /tests
-  Calibra.Core.Tests/     # Tag parser, factors, change detection
-/docs
-  screenshots/
+  Calibra.Core.Tests/     # Domain tests and Hevy PUT body round trip
+/mockups                  # Native feature proposal: edited Hevy screenshots (src/ has the HTML overlays)
+Dockerfile
 README.md
-README.es.md
 ```
+
+## 17. Proposal: machine per exercise inside Hevy
+
+Calibra works around a gap with note tags. Inside Hevy itself the fix is small: each exercise entry in a workout gets an optional, nullable link to one of the user's machines (a machine has a name and an optional brand). Nothing changes for anyone who never picks one.
+
+![Machine per exercise in Hevy, in five steps](mockups/storyboard.png)
+
+1. **New "Machine" button** next to Rest and Note. Nothing is selected by default.
+2. **Pick the machine** from your saved machines, or add a new one with its brand.
+3. **Tagged in the workout.** "Previous" shows the last session on this same machine, so the suggested weight makes sense.
+4. **Unfiltered history.** "All" shows everything, as today, including sessions with no machine.
+5. **Filtered by machine.** Chart and records from that machine's sessions only.
+
+The single screens are in [`mockups/`](mockups/) (`step-1.png` to `step-5.png`). To change them, edit `mockups/src/screens.html` and run `sh mockups/src/export.sh`.
 
 ---
 

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Machine per exercise flow</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 2000px; background: #f2f2f4; color: #111; font-family: "Inter", sans-serif; padding: 64px 56px 72px; }
+  h1 { font-size: 44px; font-weight: 700; letter-spacing: -0.01em; }
+  .intro { font-size: 22px; color: #555; margin-top: 10px; max-width: 70ch; line-height: 1.45; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 32px; margin-top: 48px; }
+  figure { display: flex; flex-direction: column; gap: 18px; }
+  img { width: 100%; border-radius: 28px; border: 6px solid #111; display: block; }
+  figcaption { font-size: 19px; line-height: 1.4; color: #333; }
+  figcaption b { display: block; font-size: 21px; color: #111; margin-bottom: 4px; }
+  .n { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: #008cff; color: #fff; font-weight: 700; font-size: 18px; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .group { font-size: 17px; color: #777; margin-top: 40px; }
+</style>
+</head>
+<body>
+  <h1>Machine per exercise</h1>
+  <p class="intro">Each exercise in a workout can store the machine it was done on. It is optional: if none is picked, everything works as it does today. On the exercise page, history shows everything or just one machine.</p>
+  <div class="flow">
+    <figure><img src="../step-1.png" alt="" /><figcaption><span class="n">1</span><b>New "Machine" button</b>Next to Rest and Note. Nothing is selected by default.</figcaption></figure>
+    <figure><img src="../step-2.png" alt="" /><figcaption><span class="n">2</span><b>Pick the machine</b>Your saved machines, or add a new one with its brand.</figcaption></figure>
+    <figure><img src="../step-3.png" alt="" /><figcaption><span class="n">3</span><b>Tagged in the workout</b>"Previous" shows the last session on this same machine, so the suggested weight makes sense.</figcaption></figure>
+    <figure><img src="../step-4.png" alt="" /><figcaption><span class="n">4</span><b>Unfiltered history</b>"All" shows everything, as today, including sessions with no machine.</figcaption></figure>
+    <figure><img src="../step-5.png" alt="" /><figcaption><span class="n">5</span><b>Filtered by machine</b>Chart and records from Matrix sessions only.</figcaption></figure>
+  </div>
+</body>
+</html>

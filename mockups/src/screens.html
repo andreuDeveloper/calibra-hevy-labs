@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Machine per exercise mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* Each screen is 960x2142, the size of the phone screenshots. Coordinates below are screenshot pixels. */
+  :root { --bg: #000; --card: #1c1c1e; --sheet: #161618; --div: #2c2c2e; --blue: #008cff; --grey: #8e8e93; --dim-grey: #79797b; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: #000; }
+  body { font-family: "Inter", "Roboto", sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+  .screen { display: none; position: relative; width: 960px; height: 2142px; overflow: hidden; background-repeat: no-repeat; }
+  .screen.on { display: block; }
+  .abs { position: absolute; }
+  .cover { position: absolute; background: var(--bg); }
+  .home-bar { position: absolute; left: 360px; top: 2106px; width: 240px; height: 9px; border-radius: 5px; background: #fff; }
+
+  /* "Machine" pill on the workout exercise card, same size as Rest / Note */
+  .pill { position: absolute; top: 667px; height: 80px; border-radius: 20px; background: var(--card); display: flex; align-items: center; gap: 14px; padding: 0 22px; font-size: 34px; color: #fff; white-space: nowrap; }
+  .pill svg { width: 40px; height: 40px; flex: none; }
+  .pill.set { background: #00203b; color: var(--blue); }
+
+  /* Picker sheet */
+  .sheet { position: absolute; left: 0; top: 1258px; width: 960px; height: 884px; background: var(--sheet); border-radius: 48px 48px 0 0; }
+  .handle { position: absolute; left: 422px; top: 14px; width: 116px; height: 8px; border-radius: 4px; background: #48484a; }
+  .sheet h3 { position: absolute; left: 36px; top: 60px; font-size: 40px; font-weight: 600; }
+  .sheet .sub { position: absolute; left: 36px; top: 118px; font-size: 30px; color: var(--grey); }
+  .group { position: absolute; left: 36px; top: 190px; width: 888px; background: var(--card); border-radius: 24px; overflow: hidden; }
+  .opt { height: 128px; display: flex; align-items: center; padding: 0 38px; border-top: 2px solid var(--div); gap: 26px; }
+  .opt:first-child { border-top: none; }
+  .opt .t { font-size: 34px; }
+  .opt .d { font-size: 27px; color: var(--grey); margin-top: 4px; }
+  .opt .grow { flex: 1; }
+  .opt svg { width: 44px; height: 44px; flex: none; }
+  .opt.add { color: var(--blue); }
+
+  /* Filter chips on the exercise summary */
+  .chips { position: absolute; left: 36px; display: flex; gap: 20px; }
+  .chip { height: 62px; border-radius: 31px; padding: 0 36px; display: flex; align-items: center; font-size: 34px; background: var(--card); color: #fff; white-space: nowrap; }
+  .chip.on { background: var(--blue); }
+  .chips-label { position: absolute; left: 36px; font-size: 27px; color: var(--grey); }
+
+  .val { position: absolute; right: 110px; font-size: 36px; color: var(--blue); text-align: right; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- Inline icons -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="stack" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+      <path d="M8 4v32M32 4v32M5 4h30" />
+      <rect x="12" y="10" width="16" height="5" rx="1" />
+      <rect x="12" y="18" width="16" height="5" rx="1" />
+      <rect x="12" y="26" width="16" height="5" rx="1" />
+      <path d="M20 4v6" />
+    </symbol>
+    <symbol id="check" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 23l9 9 17-19" />
+    </symbol>
+    <symbol id="plus" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+      <path d="M22 8v28M8 22h28" />
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 1. Workout: new "Machine" pill, nothing chosen -->
+<div class="screen" id="s1" style="background-image:url(../originals/B-exercice-details1.png)">
+  <div class="pill" style="left:675px; width:249px"><svg><use href="#stack" /></svg>Machine</div>
+</div>
+
+<!-- 2. Workout: picker sheet -->
+<div class="screen" id="s2" style="background-image:url(../originals/A-routine-dropdown.png)">
+  <div class="pill" style="left:675px; width:249px; opacity:.5"><svg><use href="#stack" /></svg>Machine</div>
+  <div class="sheet">
+    <div class="handle"></div>
+    <h3>Machine</h3>
+    <p class="sub">Triceps Pushdown (Cable)</p>
+    <div class="group">
+      <div class="opt"><div class="grow"><div class="t">None</div></div><svg style="color:var(--blue)"><use href="#check" /></svg></div>
+      <div class="opt"><div class="grow"><div class="t">Matrix</div><div class="d">New gym, 4 exercises</div></div></div>
+      <div class="opt"><div class="grow"><div class="t">Technogym</div><div class="d">Old gym, 6 exercises</div></div></div>
+      <div class="opt add"><svg><use href="#plus" /></svg><div class="grow"><div class="t">Add machine</div></div></div>
+    </div>
+  </div>
+  <div class="home-bar"></div>
+</div>
+
+<!-- 3. Workout: Matrix chosen; "Anterior" now shows the last session on Matrix -->
+<div class="screen" id="s3" style="background-image:url(../originals/B-exercice-details1.png)">
+  <div class="pill set" style="left:675px; width:249px"><svg><use href="#stack" /></svg>Matrix</div>
+  <!-- Anterior column -->
+  <div class="cover" style="left:140px; top:840px; width:210px; height:300px"></div>
+  <div class="abs" style="left:146px; width:192px; text-align:center; top:842px; font-size:34px; line-height:44px; color:var(--dim-grey)">42.5kg x 14<br />@ 8 rpe</div>
+  <div class="abs" style="left:146px; width:192px; text-align:center; top:947px; font-size:34px; line-height:44px; color:var(--dim-grey)">42.5kg x 12<br />@ 9 rpe</div>
+  <div class="abs" style="left:146px; width:192px; text-align:center; top:1053px; font-size:34px; line-height:44px; color:var(--dim-grey)">42.5kg x 11<br />@ 10 rpe</div>
+  <!-- KG placeholders -->
+  <div class="cover" style="left:374px; top:850px; width:147px; height:66px"></div>
+  <div class="cover" style="left:374px; top:955px; width:147px; height:66px"></div>
+  <div class="cover" style="left:374px; top:1061px; width:147px; height:66px"></div>
+  <div class="abs" style="left:374px; top:850px; width:147px; line-height:66px; text-align:center; font-size:36px; color:var(--dim-grey)">42.5</div>
+  <div class="abs" style="left:374px; top:955px; width:147px; line-height:66px; text-align:center; font-size:36px; color:var(--dim-grey)">42.5</div>
+  <div class="abs" style="left:374px; top:1061px; width:147px; line-height:66px; text-align:center; font-size:36px; color:var(--dim-grey)">42.5</div>
+</div>
+
+<!-- 4. Exercise summary: machine filter, "Todas" selected (unchanged data) -->
+<div class="screen" id="s4">
+  <div class="abs" style="left:0; top:0; width:960px; height:575px; background:url(../originals/A-routine.png) 0 0 no-repeat"></div>
+  <div class="abs" style="left:0; top:685px; width:960px; height:1457px; background:url(../originals/A-routine.png) 0 -575px no-repeat"></div>
+  <div class="chips" style="top:595px">
+    <div class="chip on">All</div><div class="chip">Matrix</div><div class="chip">Technogym</div>
+  </div>
+  <div class="cover" style="left:0; top:2080px; width:960px; height:62px"></div>
+  <div class="home-bar"></div>
+</div>
+
+<!-- 5. Exercise summary filtered to Matrix: chart and records only from Matrix sessions -->
+<div class="screen" id="s5">
+  <div class="abs" style="left:0; top:0; width:960px; height:575px; background:url(../originals/A-routine.png) 0 0 no-repeat"></div>
+  <div class="abs" style="left:0; top:685px; width:960px; height:1457px; background:url(../originals/A-routine.png) 0 -575px no-repeat"></div>
+  <div class="chips" style="top:595px">
+    <div class="chip">All</div><div class="chip on">Matrix</div><div class="chip">Technogym</div>
+  </div>
+
+  <!-- header value -->
+  <div class="cover" style="left:30px; top:715px; width:620px; height:70px"></div>
+  <div class="abs" style="left:36px; top:716px; font-size:38px; font-weight:600; line-height:56px">42.5 kg <span style="color:var(--blue); font-weight:400">Dec 18</span></div>
+
+  <!-- chart -->
+  <div class="cover" style="left:0; top:800px; width:960px; height:330px"></div>
+  <svg class="abs" style="left:0; top:800px" width="960" height="330" viewBox="0 800 960 330" font-family="Inter, sans-serif">
+    <g stroke="#2c2c2e" stroke-width="2"><path d="M103 867H905M103 967H905M103 1067H905" /></g>
+    <path d="M103 820V1088" stroke="#3a3a3c" stroke-width="2" />
+    <g fill="#8e8e93" font-size="22"><text x="30" y="875">60 kg</text><text x="30" y="975">30 kg</text><text x="44" y="1075">0 kg</text>
+      <text x="74" y="1118">Jul 21</text><text x="270" y="1118">Aug 18</text><text x="470" y="1118">Sep 22</text><text x="660" y="1118">Nov 27</text><text x="815" y="1118">Dec 18</text></g>
+    <!-- Matrix only: ~25-45 kg -->
+    <polyline fill="none" stroke="#008cff" stroke-width="4" stroke-linejoin="round"
+      points="110,992 190,983 270,983 350,975 430,975 510,967 590,975 670,967 750,958 830,917 905,925" />
+    <g fill="#fff" stroke="#008cff" stroke-width="4">
+      <circle cx="110" cy="992" r="6"/><circle cx="190" cy="983" r="6"/><circle cx="270" cy="983" r="6"/><circle cx="350" cy="975" r="6"/>
+      <circle cx="430" cy="975" r="6"/><circle cx="510" cy="967" r="6"/><circle cx="590" cy="975" r="6"/><circle cx="670" cy="967" r="6"/>
+      <circle cx="750" cy="958" r="6"/><circle cx="830" cy="917" r="6"/>
+    </g>
+    <path d="M905 820V1088" stroke="#0a4a85" stroke-width="3" />
+    <circle cx="905" cy="925" r="11" fill="#008cff" stroke="#0a4a85" stroke-width="6" />
+  </svg>
+
+  <!-- records card -->
+  <div class="abs" style="left:130px; top:1400px; width:500px; height:60px; background:var(--card)"></div>
+  <div class="abs" style="left:136px; top:1405px; font-size:34px; line-height:50px; color:var(--grey)">All time on Matrix</div>
+  <div class="abs" style="left:560px; top:1490px; width:310px; height:56px; background:var(--card)"></div>
+  <div class="val" style="top:calc(1492px + 4px)">45kg</div>
+  <div class="abs" style="left:560px; top:1613px; width:310px; height:56px; background:var(--card)"></div>
+  <div class="val" style="top:calc(1615px + 4px)">61.82kg</div>
+  <div class="abs" style="left:560px; top:1735px; width:310px; height:56px; background:var(--card)"></div>
+  <div class="val" style="top:calc(1737px + 4px)">42.5kg x 14</div>
+  <div class="abs" style="left:560px; top:1858px; width:310px; height:56px; background:var(--card)"></div>
+  <div class="val" style="top:calc(1860px + 4px)">1530kg</div>
+
+  <div class="cover" style="left:0; top:2080px; width:960px; height:62px"></div>
+  <div class="home-bar"></div>
+</div>
+
+<script>
+  const id = (location.hash || '#s1').slice(1);
+  document.getElementById(id).classList.add('on');
+</script>
+</body>
+</html>

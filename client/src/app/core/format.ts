@@ -1,0 +1,40 @@
+import { Confidence } from './models';
+
+const dateFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+const shortFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
+
+export function fmtDate(iso: string | null | undefined, short = false): string {
+  if (!iso) return '—';
+  return (short ? shortFmt : dateFmt).format(new Date(iso));
+}
+
+export function fmtKg(v: number | null | undefined, digits = 1): string {
+  if (v == null) return '—';
+  return `${Number(v.toFixed(digits))} kg`;
+}
+
+export function fmtFactor(f: number | null | undefined): string {
+  if (f == null) return '—';
+  return `×${f.toFixed(2)}`;
+}
+
+export function fmtPercent(ratio: number): string {
+  const p = Math.round((ratio - 1) * 100);
+  return `${p > 0 ? '+' : ''}${p}%`;
+}
+
+export const confidenceLabel: Record<Confidence, string> = {
+  none: 'no data',
+  rough: 'rough',
+  fair: 'fair',
+  solid: 'solid',
+};
+
+export function relative(iso: string | null | undefined): string {
+  if (!iso) return 'never';
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  return fmtDate(iso);
+}

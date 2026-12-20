@@ -1,0 +1,9 @@
+**/bin
+**/obj
+**/node_modules
+client/.angular
+src/Calibra.Web/wwwroot
+src/Calibra.Web/keys
+**/*.db
+.git
+.claude
