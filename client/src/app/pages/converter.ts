@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Api, errorMessage } from '../core/api';
 import { confidenceLabel } from '../core/format';
 import { ConvertResult, ExerciseSummary } from '../core/models';
+import { TPipe } from '../core/i18n';
 import { Session } from '../core/session';
 import { seriesColor } from '../shared/chart';
 import { WeightStack } from '../shared/weight-stack';
@@ -11,43 +12,43 @@ const BASE = 'base';
 
 @Component({
   selector: 'app-converter',
-  imports: [FormsModule, WeightStack],
+  imports: [FormsModule, WeightStack, TPipe],
   template: `
     <main class="container">
       <div class="page-head">
         <div>
-          <h1>What do I load here?</h1>
-          <p class="muted">From your own sessions on both machines.</p>
+          <h1>{{ 'What do I load here?' | t }}</h1>
+          <p class="muted">{{ 'From your own sessions on both machines.' | t }}</p>
         </div>
       </div>
       @if (error()) { <div class="banner danger">{{ error() }}</div> }
 
       @if (exercises().length === 0 && loaded()) {
         <div class="card empty">
-          <p>The converter needs an exercise with at least two machines. Add a machine from an exercise's page, or confirm a finding in Review.</p>
+          <p>{{ "The converter needs an exercise with at least two machines. Add a machine from an exercise's page, or confirm a finding in Review." | t }}</p>
         </div>
       } @else if (exercise(); as e) {
         <div class="layout">
           <form class="controls card" (submit)="$event.preventDefault()">
-            <label class="field">Exercise
+            <label class="field">{{ 'Exercise' | t }}
               <select name="ex" [ngModel]="templateId()" (ngModelChange)="pick($event)">
                 @for (x of exercises(); track x.templateId) { <option [value]="x.templateId">{{ x.title }}</option> }
               </select>
             </label>
-            <label class="field">I lift
+            <label class="field">{{ 'I lift' | t }}
               <div class="row"><input name="w" type="number" min="0" step="0.5" [ngModel]="weight()" (ngModelChange)="weight.set(+$event)" class="weight" /> kg</div>
             </label>
-            <label class="field">on
+            <label class="field">{{ 'on' | t }}
               <select name="from" [ngModel]="from()" (ngModelChange)="from.set($event)">
                 @for (p of e.profiles; track p.id) { <option [value]="p.id ?? BASE">{{ p.name }}</option> }
               </select>
             </label>
-            <label class="field">and I'm moving to
+            <label class="field">{{ "and I'm moving to" | t }}
               <select name="to" [ngModel]="to()" (ngModelChange)="to.set($event)">
                 @for (p of e.profiles; track p.id) { <option [value]="p.id ?? BASE">{{ p.name }}</option> }
               </select>
             </label>
-            <button type="button" class="btn small ghost swap" (click)="swap()">Swap machines</button>
+            <button type="button" class="btn small ghost swap" (click)="swap()">{{ 'Swap machines' | t }}</button>
           </form>
 
           <section class="result card" aria-live="polite">
@@ -59,18 +60,18 @@ const BASE = 'base';
                                     [display]="'~' + r.weight" />
                 </div>
                 <p class="verdict">
-                  Start with about <strong>{{ r.weight }} kg</strong> on {{ nameOf(to()) }}.
-                  The estimate is {{ r.exact }} kg, with <span class="chip" [class.ok]="r.confidence === 'solid'" [class.warn]="r.confidence === 'rough'">{{ conf[r.confidence ?? 'none'] }}</span> confidence.
+                  {{ 'Start with about' | t }} <strong>{{ r.weight }} kg</strong> {{ 'on {machine}.' | t: { machine: nameOf(to()) } }}
+                  {{ 'The estimate is {kg} kg, with' | t: { kg: r.exact } }} <span class="chip" [class.ok]="r.confidence === 'solid'" [class.warn]="r.confidence === 'rough'">{{ conf[r.confidence ?? 'none'] }}</span>{{ ' confidence.' | t }}
                 </p>
-                <p class="small muted">Cam and lever machines change resistance through the movement, so adjust after your first set.</p>
+                <p class="small muted">{{ 'Cam and lever machines change resistance through the movement, so adjust after your first set.' | t }}</p>
               } @else {
-                <p class="muted">{{ r.reason }}</p>
+                <p class="muted">{{ r.reason | t }}</p>
               }
             }
           </section>
         </div>
       } @else if (!error()) {
-        <p class="muted">Loading…</p>
+        <p class="muted">{{ 'Loading…' | t }}</p>
       }
     </main>
   `,

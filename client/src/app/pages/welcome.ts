@@ -1,6 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api';
+import { TPipe, t } from '../core/i18n';
+import { LangSelect } from '../shared/lang-select';
 import { Session } from '../core/session';
 import { WeightStack } from '../shared/weight-stack';
 
@@ -14,61 +16,69 @@ const ERRORS: Record<string, string> = {
 
 @Component({
   selector: 'app-welcome',
-  imports: [WeightStack],
+  imports: [WeightStack, TPipe, LangSelect, RouterLink],
   template: `
-    <header class="bar"><span class="wordmark">Calibra</span><span class="for">for Hevy</span></header>
+    @if (!signedIn()) {
+    <header class="bar"><app-lang-select /><span class="wordmark">Calibra</span><span class="for">{{ 'for Hevy' | t }}</span></header>
+    }
 
     <main class="container">
       <section class="hero">
         <div class="copy">
-          <h1>Same lift.<br />Different machine.</h1>
+          <h1>{{ 'Same lift.' | t }}<br />{{ 'Different machine.' | t }}</h1>
           <p class="lead">
-            Your gym's cable and the one across town load differently, but Hevy files them as one exercise.
-            Calibra gives each exercise a profile per machine, so a new gym stops looking like a lost month and a lighter stack stops handing out fake PRs.
+            {{ "Your gym's cable and the one across town load differently, but Hevy files them as one exercise." | t }}
+            {{ 'Calibra gives each exercise a profile per machine, so a new gym stops looking like a lost month and a lighter stack stops handing out fake PRs.' | t }}
           </p>
 
+          @if (signedIn()) {
+            <div class="row actions">
+              <a class="btn primary big" routerLink="/">{{ 'Go to my exercises' | t }}</a>
+            </div>
+          } @else {
           @if (error()) { <div class="banner warn">{{ error() }}</div> }
 
           <div class="row actions">
             @if (configured()) {
-              <a class="btn primary big" href="/auth/login">Sign in with Hevy</a>
+              <a class="btn primary big" href="/auth/login">{{ 'Sign in with Hevy' | t }}</a>
             }
             <button class="btn big" [class.primary]="!configured()" (click)="demo()" [disabled]="starting()">
-              {{ starting() ? 'Loading sample workouts…' : 'Try it with sample workouts' }}
+              {{ (starting() ? 'Loading sample workouts…' : 'Try it with sample workouts') | t }}
             </button>
           </div>
-          <p class="small muted">Calibra reads your workouts. It only writes to Hevy when you confirm, and only a short tag in an exercise note, which you can undo.</p>
+          <p class="small muted">{{ 'Calibra reads your workouts. It only writes to Hevy when you confirm, and only a short tag in an exercise note, which you can undo.' | t }}</p>
+          }
         </div>
 
-        <div class="stacks" aria-label="Example: 40 kg on one cable is about 25 kg on another">
-          <app-weight-stack [pinKg]="40" [maxKg]="60" label="Old gym cable" color="var(--series-0)" />
+        <div class="stacks" [attr.aria-label]="'Example: 40 kg on one cable is about 25 kg on another' | t">
+          <app-weight-stack [pinKg]="40" [maxKg]="60" [label]="'Old gym cable' | t" color="var(--series-0)" />
           <div class="equals" aria-hidden="true">
-            <span class="same">same effort</span>
+            <span class="same">{{ 'same effort' | t }}</span>
             <svg width="44" height="12" viewBox="0 0 44 12"><path d="M0 3h44M0 9h44" stroke="currentColor" stroke-width="2"/></svg>
             <span class="factor">×0.62</span>
           </div>
-          <app-weight-stack [pinKg]="25" [maxKg]="60" label="New gym, Matrix" color="var(--series-1)" />
+          <app-weight-stack [pinKg]="25" [maxKg]="60" [label]="'New gym, Matrix' | t" color="var(--series-1)" />
         </div>
       </section>
 
-      <section class="steps" aria-label="How it works">
+      <section class="steps" [attr.aria-label]="'How it works' | t">
         <ol>
           <li>
-            <h3>It spots the jumps</h3>
-            <p>Calibra reads your history and finds sudden drops or jumps that last, like five machines going down the same week.</p>
+            <h3>{{ 'It spots the jumps' | t }}</h3>
+            <p>{{ 'Calibra reads your history and finds sudden drops or jumps that last, like five machines going down the same week.' | t }}</p>
           </li>
           <li>
-            <h3>You name the machine</h3>
-            <p>Confirm once: "Matrix", "Hammer Select", "the cable by the window". Calibra moves those sessions and adds <strong>#matrix</strong> to the Hevy note.</p>
+            <h3>{{ 'You name the machine' | t }}</h3>
+            <p>{{ 'Confirm once: "Matrix", "Hammer Select", "the cable by the window". Calibra moves those sessions and adds' | t }} <strong>#brand:matrix</strong> {{ 'to the Hevy note.' | t }}</p>
           </li>
           <li>
-            <h3>Progress reads true</h3>
-            <p>Each machine keeps its own records. A conversion factor joins them into one line and tells you what to load next time.</p>
+            <h3>{{ 'Progress reads true' | t }}</h3>
+            <p>{{ 'Each machine keeps its own records. A conversion factor joins them into one line and tells you what to load next time.' | t }}</p>
           </li>
         </ol>
       </section>
 
-      <p class="small muted foot">Independent project, not affiliated with Hevy.</p>
+      <p class="small muted foot">{{ 'Independent project, not affiliated with Hevy.' | t }}</p>
     </main>
   `,
   styles: `
@@ -116,11 +126,12 @@ export class WelcomePage {
   private router = inject(Router);
   readonly starting = signal(false);
   readonly error = signal<string | null>(null);
+  readonly signedIn = this.session.authenticated;
   readonly configured = () => this.session.me()?.hevyConfigured !== false;
 
   constructor() {
     const code = inject(ActivatedRoute).snapshot.queryParamMap.get('error');
-    if (code) this.error.set(ERRORS[code] ?? 'Sign-in did not finish. Sign in again.');
+    if (code) this.error.set(t(ERRORS[code] ?? 'Sign-in did not finish. Sign in again.'));
   }
 
   async demo() {

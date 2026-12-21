@@ -16,7 +16,7 @@ cd client; npm install; npx ng build; cd ..
 dotnet run --project src/Calibra.Web --launch-profile http
 ```
 
-Open http://localhost:5000 and choose **Try it with sample data**. The demo needs no Hevy account: it creates ten months of sample workouts with a gym change, two rowing stations used alternately and a few `#matrix` tags, and its "Hevy" is a local copy, so tag writing can be tried safely.
+Open http://localhost:5000 and choose **Try it with sample data**. The demo needs no Hevy account: it creates ten months of sample workouts with a gym change, two rowing stations used alternately and a few `#brand:matrix` tags, and its "Hevy" is a local copy, so tag writing can be tried safely.
 
 For front-end work with live reload, run the API as above and `npx ng serve` in `client/` (http://localhost:4200, proxied to the API).
 
@@ -73,19 +73,21 @@ A web app connected to Hevy that adds **machine profiles** to each exercise:
 
 ### 3.1 At the gym: tags in the exercise note
 
-You train in Hevy as usual. When you use a machine other than your usual one, add a tag to the **exercise note**:
+You train in Hevy as usual. When you use a machine other than your usual one, add a tag to the **exercise note** of that workout:
 
 ```
-#matrix
-#matrix-versa
-#hammer-select
+#brand:matrix
+#brand:matrix-versa
+#brand:vivagym
 ```
+
+The `brand:` prefix keeps Calibra tags apart from any hashtag you already use (`#pr`, `#dropset`…), so existing notes are never misread.
 
 On sync, Calibra reads the notes through the API and assigns each exercise to the right profile.
 
 ### 3.2 How the profile is chosen (in order of priority)
 
-1. **Tag in the note** (`#matrix`): always wins.
+1. **Tag in the note** (`#brand:matrix`): always wins.
 2. **Manual assignment** made in Calibra.
 3. **Default profile of the active gym** on that date (e.g. "since 3 March, gym B → triceps pushdown = Matrix").
 4. **Base profile**, if none of the above applies.
@@ -105,7 +107,7 @@ You confirm, name the profiles, and your past history is split retroactively.
 When you confirm a profile in Calibra (on the Review screen, the first review or the exercise page), Calibra writes the matching tag into that exercise's note in Hevy:
 
 - **Only after confirmation.** Nothing is written to Hevy without your explicit approval.
-- **Bulk apply with preview.** "Apply `#matrix` to the 23 detected sessions" shows the list of changes before writing.
+- **Bulk apply with preview.** "Apply `#brand:matrix` to the 23 detected sessions" shows the list of changes before writing.
 - **Only the note changes.** The tag is appended to the existing note text; sets, weights, reps and everything else stay exactly as they were.
 - **Undo.** Calibra keeps the original note and can restore it.
 
@@ -116,7 +118,7 @@ Because the tag ends up in Hevy, the next sync reads it like any other tag: Hevy
 ### MVP (competition)
 
 - [x] Sign in with Hevy (OAuth) and sync workout history (full import, then `/workouts/events`, webhooks and a periodic sync).
-- [x] Read `#brand[-model]` tags from exercise notes, with aliases and typo suggestions.
+- [x] Read `#brand:{name}` tags from exercise notes, with aliases and typo suggestions.
 - [x] **Machines section:** profiles grouped by brand, with a preloaded list of common brands suggested when creating a profile.
 - [x] Per-exercise profiles: base + specific, with brand, model, name and tag.
 - [x] Exercise page: tabs per profile, chart, history and real PRs.
@@ -127,7 +129,7 @@ Because the tag ends up in Hevy, the next sync reads it like any other tag: Hevy
 - [x] Review screen for gym changes, two-machine alternation, unknown tags and unusual weights.
 - [x] Write confirmed tags into Hevy exercise notes (single or bulk with preview, with undo).
 - [x] Demo mode with sample data for users without history.
-- [ ] Spanish translation.
+- [x] English and Spanish. The language follows the browser, and a selector in the top bar changes and remembers it.
 - [ ] Test with real Hevy accounts (needs the OAuth app).
 
 ### After the competition
@@ -269,11 +271,12 @@ Synced workouts can be cached so charts load fast, but they can always be rebuil
 
 ## 8. Tag rules
 
-- Format: `#brand`, `#brand-model` or `#brand-model-machine`.
-- Suggested regex: `#([\p{L}0-9]+(?:-[\p{L}0-9]+)*)`, case-insensitive.
+- Format: `#brand:{name}`, where the name is words joined by hyphens: `#brand:matrix`, `#brand:matrix-versa`, `#brand:vivagym`.
+- Only `#brand:` tags count. Plain hashtags such as `#pr` or `#matrix` are left alone.
+- Regex: `#brand:([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)`, case-insensitive. The value is stored lower-case without accents and without the prefix.
 - If a note has several tags, the first one matching a profile is used.
-- Unknown tags show up in Review: "Is `#matrx` Matrix?" (fuzzy matching to avoid duplicates from typos).
-- Users can define aliases: `#mtx` → Matrix.
+- Unknown tags show up in Review: "Is `#brand:matrx` Matrix?" (fuzzy matching to avoid duplicates from typos).
+- A typo can be kept as an alias from Review: `#brand:matrx` counts as `#brand:matrix`.
 
 ## 9. Conversion factor
 

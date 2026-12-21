@@ -40,9 +40,3 @@ export const authGuard: CanActivateFn = async () => {
   return me?.authenticated ? true : router.parseUrl('/welcome');
 };
 
-export const guestGuard: CanActivateFn = async () => {
-  const session = inject(Session);
-  const router = inject(Router);
-  const me = session.me() ?? (await session.load().catch(() => null));
-  return me?.authenticated ? router.parseUrl('/') : true;
-};

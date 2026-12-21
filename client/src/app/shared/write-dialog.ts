@@ -2,6 +2,7 @@ import { Component, Injectable, computed, effect, inject, signal, untracked } fr
 import { Api, errorMessage } from '../core/api';
 import { fmtDate } from '../core/format';
 import { WriteItem, WritePreview, WriteResult } from '../core/models';
+import { TPipe, TnPipe } from '../core/i18n';
 import { Session } from '../core/session';
 
 /** Opens the "write tags to Hevy" dialog from anywhere. */
@@ -17,40 +18,41 @@ export class WriteDialog {
 
 @Component({
   selector: 'app-write-dialog',
+  imports: [TPipe, TnPipe],
   template: `
     @if (dialog.request()) {
       <div class="modal-backdrop" (click)="close()">
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wd-title" (click)="$event.stopPropagation()">
-          <h2 id="wd-title">Write machine tags to Hevy</h2>
+          <h2 id="wd-title">{{ 'Write machine tags to Hevy' | t }}</h2>
 
           @if (loading()) {
-            <p class="muted">Preparing the changes…</p>
+            <p class="muted">{{ 'Preparing the changes…' | t }}</p>
           } @else if (error()) {
             <div class="banner danger">{{ error() }}</div>
           } @else if (results(); as r) {
             <div class="banner" [class.warn]="failed() > 0">
-              {{ written() }} written, {{ unchanged() }} already up to date, {{ failed() }} not written
+              {{ '{written} written, {unchanged} already up to date, {failed} not written' | t: { written: written(), unchanged: unchanged(), failed: failed() } }}
             </div>
             @if (failed() > 0) {
               <ul class="small">
                 @for (x of r; track $index) {
                   @if (x.status === 'skipped' || x.status === 'error') {
-                    <li>{{ x.message }}</li>
+                    <li>{{ x.message | t }}</li>
                   }
                 }
               </ul>
             }
-            <p class="small muted">Every change is logged in the write history in Settings, where you can undo it.</p>
-            <div class="row" style="justify-content:flex-end"><button class="btn primary" (click)="close()">Done</button></div>
+            <p class="small muted">{{ 'Every change is logged in the write history in Settings, where you can undo it.' | t }}</p>
+            <div class="row" style="justify-content:flex-end"><button class="btn primary" (click)="close()">{{ 'Done' | t }}</button></div>
           } @else if (preview(); as p) {
             @if (toWrite().length === 0) {
-              <p>Nothing to write: every selected note already has the right tag.</p>
-              <div class="row" style="justify-content:flex-end"><button class="btn" (click)="close()">Close</button></div>
+              <p>{{ 'Nothing to write: every selected note already has the right tag.' | t }}</p>
+              <div class="row" style="justify-content:flex-end"><button class="btn" (click)="close()">{{ 'Close' | t }}</button></div>
             } @else {
               <p>
-                Calibra will add the machine tag to the note of <strong>{{ toWrite().length }}</strong>
-                exercise{{ toWrite().length === 1 ? '' : 's' }}. Sets, weights and the rest of each note stay as they are.
-                @if (p.isDemo) { <span class="chip accent">Demo: nothing is sent to Hevy</span> }
+                {{ toWrite().length | tn: 'Calibra will add the machine tag to the note of {n} exercise.' : 'Calibra will add the machine tag to the note of {n} exercises.' }}
+                {{ 'Sets, weights and the rest of each note stay as they are.' | t }}
+                @if (p.isDemo) { <span class="chip accent">{{ 'Demo: nothing is sent to Hevy' | t }}</span> }
               </p>
 
               <div class="list">
@@ -61,17 +63,17 @@ export class WriteDialog {
                       <span class="muted">{{ fmt(i.date) }}</span>
                     </div>
                     @if (i.skipReason) {
-                      <div class="small muted">{{ i.skipReason }}</div>
+                      <div class="small muted">{{ i.skipReason | t }}</div>
                     } @else {
                       <div class="note-diff">
-                        <span class="old">{{ i.currentNotes.join(' / ') || '(no note)' }}</span><br />
-                        <span class="new">{{ i.newNotes.join(' / ') || '(no note)' }}</span>
+                        <span class="old">{{ i.currentNotes.join(' / ') || ('(no note)' | t) }}</span><br />
+                        <span class="new">{{ i.newNotes.join(' / ') || ('(no note)' | t) }}</span>
                       </div>
                     }
                   </div>
                 }
                 @if (p.items.length > shown()) {
-                  <button class="btn small ghost" (click)="shown.set(p.items.length)">Show all {{ p.items.length }}</button>
+                  <button class="btn small ghost" (click)="shown.set(p.items.length)">{{ 'Show all {n}' | t: { n: p.items.length } }}</button>
                 }
               </div>
 
@@ -79,16 +81,15 @@ export class WriteDialog {
                 <label class="row banner warn small" style="align-items:flex-start">
                   <input type="checkbox" [checked]="ackPrivacy()" (change)="ackPrivacy.set($any($event.target).checked)" />
                   <span>
-                    Hevy's API does not tell Calibra whether these workouts are private, and an update without that
-                    field saves the workout with Hevy's default (public). Tick this if your workouts are public or you accept that.
+                    {{ "Hevy's API does not tell Calibra whether these workouts are private, and an update without that field saves the workout with Hevy's default (public). Tick this if your workouts are public or you accept that." | t }}
                   </span>
                 </label>
               }
 
               <div class="row" style="justify-content:flex-end; margin-top:12px">
-                <button class="btn" (click)="close()" [disabled]="applying()">Cancel</button>
+                <button class="btn" (click)="close()" [disabled]="applying()">{{ 'Cancel' | t }}</button>
                 <button class="btn primary" (click)="apply()" [disabled]="applying() || (p.privacyUnknown && !ackPrivacy())">
-                  {{ applying() ? 'Writing…' : 'Write ' + toWrite().length + ' tag' + (toWrite().length === 1 ? '' : 's') }}
+                  {{ applying() ? ('Writing…' | t) : (toWrite().length | tn: 'Write {n} tag' : 'Write {n} tags') }}
                 </button>
               </div>
             }

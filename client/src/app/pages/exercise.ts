@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../core/api';
 import { confidenceLabel, fmtDate, fmtFactor, fmtKg } from '../core/format';
 import { ExerciseDetail, ProfileSummary, Session as TrainingSession, WriteItem } from '../core/models';
+import { TPipe, TnPipe, t } from '../core/i18n';
 import { Session } from '../core/session';
 import { Chart, ChartSeries, seriesColor } from '../shared/chart';
 import { ProfileDialog } from '../shared/profile-dialog';
@@ -14,23 +15,23 @@ const BASE = 'base';
 
 @Component({
   selector: 'app-exercise',
-  imports: [RouterLink, Chart, FormsModule],
+  imports: [RouterLink, Chart, FormsModule, TPipe, TnPipe],
   template: `
     <main class="container">
-      <a routerLink="/" class="back small">All exercises</a>
+      <a routerLink="/" class="back small">{{ 'All exercises' | t }}</a>
       @if (error()) { <div class="banner danger">{{ error() }}</div> }
 
       @if (data(); as d) {
         <div class="page-head">
           <div>
             <h1>{{ d.title }}</h1>
-            <p class="muted">{{ d.sessions.length }} sessions on {{ d.profiles.length }} machine{{ d.profiles.length === 1 ? '' : 's' }}</p>
+            <p class="muted">{{ d.profiles.length | tn: '{sessions} sessions on {n} machine' : '{sessions} sessions on {n} machines' : { sessions: d.sessions.length } }}</p>
           </div>
-          <button class="btn" (click)="newProfile()">Add a machine</button>
+          <button class="btn" (click)="newProfile()">{{ 'Add a machine' | t }}</button>
         </div>
 
         <div class="tabs" role="tablist">
-          <button role="tab" [class.active]="tab() === ALL" (click)="tab.set(ALL)">All machines</button>
+          <button role="tab" [class.active]="tab() === ALL" (click)="tab.set(ALL)">{{ 'All machines' | t }}</button>
           @for (p of d.profiles; track p.id; let i = $index) {
             <button role="tab" [class.active]="tab() === key(p)" (click)="tab.set(key(p))">
               <span class="dot" [style.background]="color(i)"></span>{{ p.name }}
@@ -44,12 +45,12 @@ const BASE = 'base';
             @for (p of d.profiles; track p.id; let i = $index) {
               @if (p.sessionCount > 0 || p.id) {
                 <button class="plate-tag pick" [style.--c]="color(i)" (click)="tab.set(key(p))">
-                  <span class="name">{{ p.name }}@if (p.tag) {<span class="tag">#{{ p.tag }}</span>}</span>
-                  <span class="meta">best {{ fmtKg(p.bestWeight) }}@if (p.bestWeightReps) { for {{ p.bestWeightReps }} }</span>
+                  <span class="name">{{ p.name }}@if (p.tag) {<span class="tag">#brand:{{ p.tag }}</span>}</span>
+                  <span class="meta">{{ 'best {kg}' | t: { kg: fmtKg(p.bestWeight) } }}@if (p.bestWeightReps) { {{ 'for {n}' | t: { n: p.bestWeightReps } }} }</span>
                   @if (p.id) {
-                    <span class="meta">{{ p.factor ? fmtFactor(p.factor) + ' vs base, ' + conf[p.confidence] : 'no factor yet' }}</span>
+                    <span class="meta">{{ p.factor ? ('{factor} vs base, {confidence}' | t: { factor: fmtFactor(p.factor), confidence: conf[p.confidence] }) : ('no factor yet' | t) }}</span>
                   } @else {
-                    <span class="meta">base machine</span>
+                    <span class="meta">{{ 'base machine' | t }}</span>
                   }
                 </button>
               }
@@ -57,46 +58,46 @@ const BASE = 'base';
           </div>
 
           <section class="card">
-            <h2>One progress line</h2>
-            <p class="small muted">Estimated 1RM, with every machine converted to the base machine.</p>
+            <h2>{{ 'One progress line' | t }}</h2>
+            <p class="small muted">{{ 'Estimated 1RM, with every machine converted to the base machine.' | t }}</p>
             <app-chart [series]="unifiedSeries()" />
             @if (missingFactors() > 0) {
-              <p class="small muted">{{ missingFactors() }} session{{ missingFactors() === 1 ? ' is' : 's are' }} left out because their machine has no factor yet.</p>
+              <p class="small muted">{{ missingFactors() | tn: '{n} session is left out because its machine has no factor yet.' : '{n} sessions are left out because their machine has no factor yet.' }}</p>
             }
           </section>
         } @else if (selected(); as p) {
           <section class="card profile" [style.--c]="color(d.profiles.indexOf(p))">
             <div class="row between">
               <div>
-                <h2>{{ p.name }}@if (p.tag) { <span class="tag">#{{ p.tag }}</span> }</h2>
+                <h2>{{ p.name }}@if (p.tag) { <span class="tag">#brand:{{ p.tag }}</span> }</h2>
                 @if (p.brand || p.model) { <p class="small muted">{{ p.brand }} {{ p.model }}</p> }
               </div>
               @if (p.id) {
                 <div class="row">
-                  <button class="btn small" (click)="rename(p)">Rename</button>
-                  <button class="btn small danger" (click)="remove(p)">Delete</button>
+                  <button class="btn small" (click)="rename(p)">{{ 'Rename' | t }}</button>
+                  <button class="btn small danger" (click)="remove(p)">{{ 'Delete' | t }}</button>
                 </div>
               }
             </div>
 
             <dl class="stats">
-              <div class="stat"><dd class="value">{{ p.sessionCount }}</dd><dt class="label">sessions</dt></div>
-              <div class="stat"><dd class="value">{{ fmtKg(p.bestWeight) }}</dd><dt class="label">heaviest set{{ p.bestWeightReps ? ', ' + p.bestWeightReps + ' reps' : '' }}</dt></div>
-              <div class="stat"><dd class="value">{{ fmtKg(p.bestE1Rm) }}</dd><dt class="label">best estimated 1RM</dt></div>
-              <div class="stat"><dd class="value">{{ fmtKg(p.lastWeight) }}</dd><dt class="label">last time, {{ fmtDate(p.lastDate, true) }}</dt></div>
+              <div class="stat"><dd class="value">{{ p.sessionCount }}</dd><dt class="label">{{ p.sessionCount | tn: 'session' : 'sessions' }}</dt></div>
+              <div class="stat"><dd class="value">{{ fmtKg(p.bestWeight) }}</dd><dt class="label">{{ p.bestWeightReps ? ('heaviest set, {n} reps' | t: { n: p.bestWeightReps }) : ('heaviest set' | t) }}</dt></div>
+              <div class="stat"><dd class="value">{{ fmtKg(p.bestE1Rm) }}</dd><dt class="label">{{ 'best estimated 1RM' | t }}</dt></div>
+              <div class="stat"><dd class="value">{{ fmtKg(p.lastWeight) }}</dd><dt class="label">{{ 'last time, {date}' | t: { date: fmtDate(p.lastDate, true) } }}</dt></div>
               @if (p.id) {
                 <div class="stat"><dd class="value">{{ fmtFactor(p.factor) }}</dd>
-                  <dt class="label">vs base, {{ conf[p.confidence] }}{{ p.sampleSize ? ' (' + p.sampleSize + ' sessions)' : '' }}</dt></div>
+                  <dt class="label">{{ 'vs base, {confidence}' | t: { confidence: conf[p.confidence] } }}{{ p.sampleSize ? (p.sampleSize | tn: ' ({n} session)' : ' ({n} sessions)') : '' }}</dt></div>
               }
             </dl>
 
             @if (p.id && p.factor) {
               <p class="small muted">
                 {{ factorExplanation(p) }}
-                40 kg on the base machine is about <strong>{{ fmtKg(40 * p.factor, 1) }}</strong> here.
+                {{ '40 kg on the base machine is about' | t }} <strong>{{ fmtKg(40 * p.factor, 1) }}</strong> {{ 'here.' | t }}
               </p>
             } @else if (p.id) {
-              <p class="small muted">No factor yet. Calibra needs sessions on both this machine and the base machine.</p>
+              <p class="small muted">{{ 'No factor yet. Calibra needs sessions on both this machine and the base machine.' | t }}</p>
             }
 
             <app-chart [series]="profileSeries()" />
@@ -105,15 +106,15 @@ const BASE = 'base';
 
         <section class="card">
           <div class="row between sessions-head">
-            <h2>Sessions</h2>
+            <h2>{{ 'Sessions' | t }}</h2>
             @if (checked().size > 0) {
               <div class="row small bulk">
-                <span>Move {{ checked().size }} selected to</span>
-                <select [ngModel]="bulkTarget()" (ngModelChange)="bulkTarget.set($event)" aria-label="Target machine">
+                <span>{{ 'Move {n} selected to' | t: { n: checked().size } }}</span>
+                <select [ngModel]="bulkTarget()" (ngModelChange)="bulkTarget.set($event)" [attr.aria-label]="'Target machine' | t">
                   @for (p of d.profiles; track p.id) { <option [value]="key(p)">{{ p.name }}</option> }
                 </select>
-                <button class="btn small primary" (click)="assign([...checked()], bulkTarget())">Move</button>
-                <button class="btn small ghost" (click)="clearChecked()">Clear</button>
+                <button class="btn small primary" (click)="assign([...checked()], bulkTarget())">{{ 'Move' | t }}</button>
+                <button class="btn small ghost" (click)="clearChecked()">{{ 'Clear' | t }}</button>
               </div>
             }
           </div>
@@ -121,30 +122,30 @@ const BASE = 'base';
             <table>
               <thead>
                 <tr>
-                  <th class="cb"><input type="checkbox" aria-label="Select all" [checked]="allChecked()" (change)="toggleAll($any($event.target).checked)" /></th>
-                  <th>Date</th>
-                  <th class="num">Top set</th>
+                  <th class="cb"><input type="checkbox" [attr.aria-label]="'Select all' | t" [checked]="allChecked()" (change)="toggleAll($any($event.target).checked)" /></th>
+                  <th>{{ 'Date' | t }}</th>
+                  <th class="num">{{ 'Top set' | t }}</th>
                   <th class="num">e1RM</th>
-                  <th>Machine</th>
-                  <th>Note</th>
+                  <th>{{ 'Machine' | t }}</th>
+                  <th>{{ 'Note' | t }}</th>
                 </tr>
               </thead>
               <tbody>
                 @for (s of visibleSessions(); track s.workoutId + s.exerciseIndex) {
                   <tr [class.flag]="s.uncertain">
-                    <td class="cb"><input type="checkbox" [checked]="checked().has(id(s))" (change)="toggle(s)" aria-label="Select session" /></td>
+                    <td class="cb"><input type="checkbox" [checked]="checked().has(id(s))" (change)="toggle(s)" [attr.aria-label]="'Select session' | t" /></td>
                     <td class="small">{{ fmtDate(s.date) }}<br /><span class="muted">{{ s.workoutTitle }}</span></td>
-                    <td class="num">@if (s.topWeight) { <strong>{{ s.topWeight }}</strong> <span class="muted">for {{ s.topReps }}</span> } @else { <span class="muted">none</span> }</td>
+                    <td class="num">@if (s.topWeight) { <strong>{{ s.topWeight }}</strong> <span class="muted">{{ 'for {n}' | t: { n: s.topReps } }}</span> } @else { <span class="muted">{{ 'none' | t }}</span> }</td>
                     <td class="num">{{ s.e1Rm ?? '' }}</td>
                     <td>
-                      <select [ngModel]="s.profileId ?? BASE" (ngModelChange)="assign([id(s)], $event)" [attr.aria-label]="'Machine for ' + fmtDate(s.date)">
+                      <select [ngModel]="s.profileId ?? BASE" (ngModelChange)="assign([id(s)], $event)" [attr.aria-label]="'Machine for {date}' | t: { date: fmtDate(s.date) }">
                         @for (p of d.profiles; track p.id) { <option [value]="key(p)">{{ p.name }}</option> }
                       </select>
                       <div class="marks">
-                        @if (s.source === 'tag') { <span class="chip ok">from tag</span> }
-                        @if (s.source === 'manual' || s.source === 'detected') { <span class="chip">set in Calibra</span> }
-                        @if (s.pendingWrite) { <span class="chip accent" title="The tag is not in the Hevy note yet">not in Hevy yet</span> }
-                        @if (s.uncertain) { <span class="chip warn" [title]="'Expected about ' + s.expected + ' kg e1RM'">unusual weight</span> }
+                        @if (s.source === 'tag') { <span class="chip ok">{{ 'from tag' | t }}</span> }
+                        @if (s.source === 'manual' || s.source === 'detected') { <span class="chip">{{ 'set in Calibra' | t }}</span> }
+                        @if (s.pendingWrite) { <span class="chip accent" [title]="'The tag is not in the Hevy note yet' | t">{{ 'not in Hevy yet' | t }}</span> }
+                        @if (s.uncertain) { <span class="chip warn" [title]="'Expected about {kg} kg e1RM' | t: { kg: s.expected }">{{ 'unusual weight' | t }}</span> }
                       </div>
                     </td>
                     <td class="small muted note">{{ s.notes.join(' / ') }}</td>
@@ -154,11 +155,11 @@ const BASE = 'base';
             </table>
           </div>
           @if (sessionsForTab().length > limit()) {
-            <button class="btn small ghost" (click)="limit.set(limit() + 50)">Show 50 more</button>
+            <button class="btn small ghost" (click)="limit.set(limit() + 50)">{{ 'Show 50 more' | t }}</button>
           }
         </section>
       } @else if (!error()) {
-        <p class="muted">Loading…</p>
+        <p class="muted">{{ 'Loading…' | t }}</p>
       }
     </main>
   `,
@@ -226,7 +227,7 @@ export class ExercisePage {
         color: this.color(i),
         points: d.sessions
           .filter(s => (s.profileId ?? null) === p.id && s.baseEquivalent != null)
-          .map(s => ({ date: s.date, value: s.baseEquivalent!, label: `${s.topWeight} × ${s.topReps} on ${p.name}` })),
+          .map(s => ({ date: s.date, value: s.baseEquivalent!, label: t('{kg} × {reps} on {machine}', { kg: s.topWeight, reps: s.topReps, machine: p.name }) })),
       }))
       .filter(s => s.points.length > 0);
   });
@@ -240,8 +241,8 @@ export class ExercisePage {
     const i = d.profiles.indexOf(p);
     const sessions = d.sessions.filter(s => (s.profileId ?? null) === p.id && s.topWeight != null);
     return [
-      { name: 'Top set weight', color: this.color(i), points: sessions.map(s => ({ date: s.date, value: s.topWeight!, label: `${s.topReps} reps` })) },
-      { name: 'Estimated 1RM', color: 'var(--steel)', dashed: true, points: sessions.map(s => ({ date: s.date, value: s.e1Rm! })) },
+      { name: t('Top set weight'), color: this.color(i), points: sessions.map(s => ({ date: s.date, value: s.topWeight!, label: t('{n} reps', { n: s.topReps }) })) },
+      { name: t('Estimated 1RM'), color: 'var(--steel)', dashed: true, points: sessions.map(s => ({ date: s.date, value: s.e1Rm! })) },
     ];
   });
 
@@ -275,8 +276,8 @@ export class ExercisePage {
 
   factorExplanation(p: ProfileSummary) {
     return p.method === 'overlap'
-      ? `Compared with base sessions within four weeks of each other.`
-      : `Compared the sessions just before and after you switched machines, so strength changes around the switch may affect it.`;
+      ? t('Compared with base sessions within four weeks of each other.')
+      : t('Compared the sessions just before and after you switched machines, so strength changes around the switch may affect it.');
   }
 
   async assign(ids: string[], target: string) {
@@ -299,16 +300,15 @@ export class ExercisePage {
     if (!d) return;
     const created = await this.profileDialog.open({
       templateIds: [d.templateId],
-      heading: `New machine for ${d.title}`,
-      intro: 'Create a profile for each machine you use for this exercise. Sessions stay on the base profile until you move them or tag them.',
+      heading: t('Add a machine for {exercise}', { exercise: d.title }),
     });
     if (created?.length) this.tab.set(created[0].id);
   }
 
   async rename(p: ProfileSummary) {
-    const name = prompt('Profile name', p.name);
+    const name = prompt(t('Machine name'), p.name);
     if (name == null) return;
-    const tag = prompt('Tag for Hevy notes (without #). Notes already written with the old tag keep working.', p.tag);
+    const tag = prompt(t('Tag, written in Hevy notes as #brand:<tag>. Notes that already have the old tag keep working.'), p.tag);
     if (tag == null) return;
     try {
       await this.api.updateProfile(p.id!, { name, tag });
@@ -319,7 +319,7 @@ export class ExercisePage {
   }
 
   async remove(p: ProfileSummary) {
-    if (!confirm(`Delete the profile "${p.name}"? Its sessions go back to the base profile unless their note has another tag. Notes in Hevy are not changed.`)) return;
+    if (!confirm(t('Delete the machine "{name}"? Its sessions go back to the base machine unless their note has another tag. Notes in Hevy are not changed.', { name: p.name }))) return;
     try {
       await this.api.deleteProfile(p.id!);
       this.tab.set(ALL);

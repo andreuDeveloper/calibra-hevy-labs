@@ -7,7 +7,7 @@ import { Component, computed, input } from '@angular/core';
 @Component({
   selector: 'app-weight-stack',
   template: `
-    <figure class="stack" [attr.aria-label]="label() + ': ' + pinKg() + ' kilograms'">
+    <figure class="stack" [attr.aria-label]="label() + ': ' + pinKg() + ' kg'">
       <svg [attr.viewBox]="'0 0 ' + W + ' ' + height()" [attr.width]="W" [attr.height]="height()" aria-hidden="true">
         <!-- frame: guide rods and top plate -->
         <rect x="18" y="0" width="4" [attr.height]="height()" class="rod" />

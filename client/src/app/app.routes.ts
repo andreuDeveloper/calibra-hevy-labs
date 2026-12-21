@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/session';
+import { authGuard } from './core/session';
 
 export const routes: Routes = [
-  { path: 'welcome', canActivate: [guestGuard], loadComponent: () => import('./pages/welcome').then(m => m.WelcomePage) },
+  { path: 'welcome', loadComponent: () => import('./pages/welcome').then(m => m.WelcomePage) },
   {
     path: '',
     canActivate: [authGuard],

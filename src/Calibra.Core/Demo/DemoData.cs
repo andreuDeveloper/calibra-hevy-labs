@@ -5,7 +5,7 @@ namespace Calibra.Core.Demo;
 /// <summary>
 /// Sample training history for the demo mode. It tells a story Calibra can untangle:
 /// a gym change about four months ago (several machines load differently), two rowing stations
-/// used alternately at the new gym, a barbell lift that is unaffected, and a few #matrix tags
+/// used alternately at the new gym, a barbell lift that is unaffected, and a few #brand:matrix tags
 /// (one with a typo) written in exercise notes.
 /// </summary>
 public static class DemoData
@@ -80,9 +80,9 @@ public static class DemoData
                 if (atGymB && plan.Template == Pushdown)
                 {
                     pushdownAtGymB++;
-                    if (pushdownAtGymB is 2 or 5) notes.Add("New gym, felt the stack is way heavier #matrix");
-                    else if (pushdownAtGymB == 8) notes.Add("#matrx");
-                    else if (pushdownAtGymB == 11) notes.Add("Rope attachment #matrix");
+                    if (pushdownAtGymB is 2 or 5) notes.Add("New gym, felt the stack is way heavier #brand:matrix");
+                    else if (pushdownAtGymB == 8) notes.Add("#brand:matrx");
+                    else if (pushdownAtGymB == 11) notes.Add("Rope attachment #brand:matrix");
                 }
                 else if (rng.NextDouble() < 0.08)
                 {

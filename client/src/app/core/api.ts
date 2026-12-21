@@ -1,6 +1,7 @@
 import { HttpClient, HttpInterceptorFn, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { t } from './i18n';
 import {
   Alias, ConvertResult, ExerciseDetail, Me, NoteWrite, Overview, Profile, Review,
   WriteItem, WritePreview, WriteResult,
@@ -68,8 +69,8 @@ export class Api {
 
 export function errorMessage(e: unknown): string {
   const err = e as { error?: { error?: string; title?: string } | string; message?: string; status?: number };
-  if (typeof err?.error === 'string' && err.error) return err.error;
-  if (err?.error && typeof err.error === 'object') return err.error.error ?? err.error.title ?? 'Something went wrong.';
-  if (err?.status === 0) return 'Cannot reach the server.';
-  return err?.message ?? 'Something went wrong.';
+  if (typeof err?.error === 'string' && err.error) return t(err.error);
+  if (err?.error && typeof err.error === 'object') return t(err.error.error ?? err.error.title ?? 'Something went wrong.');
+  if (err?.status === 0) return t('Cannot reach the server.');
+  return t(err?.message ?? 'Something went wrong.');
 }

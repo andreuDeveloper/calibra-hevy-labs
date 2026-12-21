@@ -4,12 +4,21 @@ using System.Text.RegularExpressions;
 
 namespace Calibra.Core.Tags;
 
-/// <summary>Reads <c>#brand[-model[-machine]]</c> tags from exercise notes.</summary>
+/// <summary>
+/// Reads Calibra machine tags, <c>#brand:{name}</c>, from exercise notes. The <c>brand:</c> prefix keeps them apart
+/// from any other hashtag a lifter already writes (<c>#pr</c>, <c>#dropset</c>…), which are ignored.
+/// Values are stored without the prefix: <c>#brand:Matrix-Versa</c> → <c>matrix-versa</c>.
+/// </summary>
 public static partial class TagParser
 {
-    // A '#' not preceded by a letter/digit (so "abc#x" is not a tag), then words joined by single hyphens.
-    [GeneratedRegex(@"(?<![\p{L}\p{N}_#])#([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)", RegexOptions.CultureInvariant)]
+    public const string Prefix = "brand:";
+
+    // '#brand:' not preceded by a letter/digit (so "abc#brand:x" is not a tag), then words joined by single hyphens.
+    [GeneratedRegex(@"(?<![\p{L}\p{N}_#])#brand:([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex TagRegex();
+
+    /// <summary>How a tag value is written in a note: "matrix" → "#brand:matrix".</summary>
+    public static string Format(string tag) => "#" + Prefix + tag;
 
     /// <summary>All tags in the given notes, normalised, in order of appearance, without duplicates.</summary>
     public static IReadOnlyList<string> Parse(IEnumerable<string?> notes)
@@ -29,11 +38,16 @@ public static partial class TagParser
 
     public static IReadOnlyList<string> Parse(string? note) => Parse([note]);
 
-    /// <summary>Lower-case, accents removed, only letters/digits/hyphens. "Mátrix Versa" → "matrix-versa".</summary>
+    /// <summary>
+    /// Lower-case, accents removed, only letters/digits/hyphens. "Mátrix Versa" → "matrix-versa".
+    /// A leading "#" or "#brand:" is dropped, so typing the full tag also works.
+    /// </summary>
     public static string Normalize(string raw)
     {
         if (string.IsNullOrWhiteSpace(raw)) return "";
-        var decomposed = raw.Trim().TrimStart('#').Normalize(NormalizationForm.FormD);
+        var trimmed = raw.Trim().TrimStart('#');
+        if (trimmed.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase)) trimmed = trimmed[Prefix.Length..];
+        var decomposed = trimmed.Normalize(NormalizationForm.FormD);
         var sb = new StringBuilder(decomposed.Length);
         var lastWasHyphen = false;
         foreach (var c in decomposed)

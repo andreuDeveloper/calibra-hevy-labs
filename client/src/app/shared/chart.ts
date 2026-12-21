@@ -1,5 +1,6 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { fmtDate } from '../core/format';
+import { t } from '../core/i18n';
 
 export interface ChartPoint {
   date: string;
@@ -82,7 +83,7 @@ interface Plotted extends ChartPoint {
 export class Chart {
   readonly series = input.required<ChartSeries[]>();
   readonly unit = input('kg');
-  readonly ariaLabel = input('Progress chart');
+  readonly ariaLabel = input(t('Progress chart'));
   readonly hover = signal<Plotted | null>(null);
 
   readonly W = signal(640);

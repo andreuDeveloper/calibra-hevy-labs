@@ -2,48 +2,45 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Api } from './core/api';
 import { relative } from './core/format';
+import { TPipe } from './core/i18n';
+import { LangSelect } from './shared/lang-select';
 import { Session } from './core/session';
 import { ProfileDialogComponent } from './shared/profile-dialog';
-import { WriteDialog, WriteDialogComponent } from './shared/write-dialog';
+import { WriteDialogComponent } from './shared/write-dialog';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, WriteDialogComponent, ProfileDialogComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, WriteDialogComponent, ProfileDialogComponent, TPipe, LangSelect],
   template: `
     @if (session.authenticated()) {
       <header class="frame">
         <div class="inner">
-          <a routerLink="/" class="wordmark" aria-label="Calibra, exercises">Calibra</a>
-          <nav class="desktop" aria-label="Main">
-            <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Exercises</a>
-            <a routerLink="/review" routerLinkActive="active">Review @if (reviewCount()) { <span class="count">{{ reviewCount() }}</span> }</a>
-            <a routerLink="/converter" routerLinkActive="active">Converter</a>
-            <a routerLink="/machines" routerLinkActive="active">Machines</a>
-            <a routerLink="/settings" routerLinkActive="active">Settings</a>
+          <app-lang-select />
+          <a routerLink="/welcome" class="wordmark" [attr.aria-label]="'Calibra, home' | t">Calibra</a>
+          <nav class="desktop" [attr.aria-label]="'Main' | t">
+            <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ 'Exercises' | t }}</a>
+            <a routerLink="/review" routerLinkActive="active">{{ 'Review' | t }} @if (reviewCount()) { <span class="count">{{ reviewCount() }}</span> }</a>
+            <a routerLink="/converter" routerLinkActive="active">{{ 'Converter' | t }}</a>
+            <a routerLink="/machines" routerLinkActive="active">{{ 'Machines' | t }}</a>
+            <a routerLink="/settings" routerLinkActive="active">{{ 'Settings' | t }}</a>
           </nav>
           <div class="status">
             @if (me()?.isDemo) {
-              <span>Sample data</span>
+              <span>{{ 'Sample data' | t }}</span>
             } @else if (me()?.syncing) {
-              <span>Syncing with Hevy…</span>
+              <span>{{ 'Syncing with Hevy…' | t }}</span>
             } @else {
-              <button class="sync" (click)="session.sync()">Synced {{ lastSync() }}</button>
+              <button class="sync" (click)="session.sync()">{{ 'Synced {when}' | t: { when: lastSync() } }}</button>
             }
           </div>
         </div>
       </header>
 
-      @if (me()?.syncError || pending() > 0) {
+      @if (me()?.syncError) {
         <div class="container notices">
           @if (me()?.syncError) {
-            <div class="banner warn small">{{ me()?.syncError }}
-              @if (!me()?.connected) { <a href="/auth/login">Sign in with Hevy again</a> }
-            </div>
-          }
-          @if (pending() > 0) {
-            <div class="banner row between">
-              <span>{{ pending() }} session{{ pending() === 1 ? '' : 's' }} you confirmed still lack the machine tag in Hevy.</span>
-              <button class="btn small primary" (click)="writeDialog.open('all')">Check and write tags</button>
+            <div class="banner warn small">{{ me()?.syncError | t }}
+              @if (!me()?.connected) { <a href="/auth/login">{{ 'Sign in with Hevy again' | t }}</a> }
             </div>
           }
         </div>
@@ -53,12 +50,12 @@ import { WriteDialog, WriteDialogComponent } from './shared/write-dialog';
     <router-outlet />
 
     @if (session.authenticated()) {
-      <nav class="bottom" aria-label="Main">
-        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Exercises</a>
-        <a routerLink="/review" routerLinkActive="active">Review @if (reviewCount()) { <span class="count">{{ reviewCount() }}</span> }</a>
-        <a routerLink="/converter" routerLinkActive="active">Convert</a>
-        <a routerLink="/machines" routerLinkActive="active">Machines</a>
-        <a routerLink="/settings" routerLinkActive="active">Settings</a>
+      <nav class="bottom" [attr.aria-label]="'Main' | t">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ 'Exercises' | t }}</a>
+        <a routerLink="/review" routerLinkActive="active">{{ 'Review' | t }} @if (reviewCount()) { <span class="count">{{ reviewCount() }}</span> }</a>
+        <a routerLink="/converter" routerLinkActive="active">{{ 'Convert' | t }}</a>
+        <a routerLink="/machines" routerLinkActive="active">{{ 'Machines' | t }}</a>
+        <a routerLink="/settings" routerLinkActive="active">{{ 'Settings' | t }}</a>
       </nav>
     }
 
@@ -107,12 +104,10 @@ import { WriteDialog, WriteDialogComponent } from './shared/write-dialog';
 })
 export class App {
   readonly session = inject(Session);
-  readonly writeDialog = inject(WriteDialog);
   private api = inject(Api);
 
   readonly me = this.session.me;
   readonly reviewCount = signal(0);
-  readonly pending = signal(0);
   readonly lastSync = computed(() => relative(this.me()?.lastSyncAt));
 
   constructor() {
@@ -122,7 +117,6 @@ export class App {
       if (!this.session.authenticated()) return;
       this.api.overview().then(o => {
         this.reviewCount.set(o.reviewCount);
-        this.pending.set(o.pendingWrites);
       }).catch(() => {});
     });
   }

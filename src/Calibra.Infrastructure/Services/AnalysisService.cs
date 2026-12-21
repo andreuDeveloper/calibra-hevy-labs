@@ -45,16 +45,16 @@ public sealed class UserAnalysis
 
     public string? EquipmentOf(string templateId) => Templates.TryGetValue(templateId, out var t) ? t.Equipment : null;
 
-    /// <summary>Machine-like exercises (where switching machines changes the load). Free weights are excluded.</summary>
+    /// <summary>
+    /// Exercises whose Hevy equipment is "machine" (Hevy files cable exercises there too).
+    /// Only when Hevy gave no exercise data at all (no read-exercise scope) does the title decide.
+    /// </summary>
     public bool IsMachine(string templateId)
     {
-        var eq = EquipmentOf(templateId);
-        if (eq is "barbell" or "dumbbell" or "kettlebell" or "none" or "resistance_band" or "suspension") return false;
-        if (eq is "machine" or "plate" or "other") return true;
+        if (Templates.Count > 0) return EquipmentOf(templateId) == "machine";
         var title = TitleOf(templateId);
         return title.Contains("(Machine)", StringComparison.OrdinalIgnoreCase)
-               || title.Contains("(Cable)", StringComparison.OrdinalIgnoreCase)
-               || title.Contains("(Smith Machine)", StringComparison.OrdinalIgnoreCase);
+               || title.Contains("(Cable)", StringComparison.OrdinalIgnoreCase);
     }
 
     public string? TagOf(Guid? profileId) => profileId is null ? null : Profiles.FirstOrDefault(p => p.Id == profileId)?.Tag;
@@ -171,6 +171,7 @@ public sealed class AnalysisService(CalibraDbContext db, IMemoryCache cache)
 
         var allProfileTags = profiles.Select(p => p.Tag).Distinct().ToList();
         var unknownTags = occurrences
+            .Where(o => analysisStub.IsMachine(o.TemplateId) || profiles.Any(p => p.TemplateId == o.TemplateId))
             .SelectMany(o => o.UnknownTags.Select(t => (o, t)))
             .GroupBy(x => (x.o.TemplateId, x.t))
             .Select(g =>
@@ -203,6 +204,7 @@ public sealed class AnalysisService(CalibraDbContext db, IMemoryCache cache)
                     u.SuggestedProfileId, u.SuggestedProfileId is null && o.ProfileId is not null ? "Base" :
                     u.SuggestedProfileId is null ? null : NameOf(profiles, u.SuggestedProfileId));
             })
+            .Where(u => analysisStub.IsMachine(u.TemplateId) || profiles.Any(p => p.TemplateId == u.TemplateId))
             .Where(u => !dismissed.Contains(u.Key))
             // Sessions inside a detected change are covered by that suggestion.
             .Where(u => !steps.Concat(gymChanges.SelectMany(g => g.Steps)).Any(s => s.TemplateId == u.TemplateId && s.Before.Concat(s.After).Any(r => r.WorkoutId == u.WorkoutId)))
@@ -235,6 +237,7 @@ public sealed class AnalysisService(CalibraDbContext db, IMemoryCache cache)
         var exercises = a.Occurrences
             .Where(o => o.Point is not null)
             .GroupBy(o => o.TemplateId)
+            .Where(g => a.IsMachine(g.Key) || a.Profiles.Any(p => p.TemplateId == g.Key))
             .Select(g => new ExerciseSummary(
                 g.Key, a.TitleOf(g.Key), a.EquipmentOf(g.Key), a.IsMachine(g.Key), g.Count(), g.Max(o => o.Date),
                 ProfileSummaries(a, g.Key), g.Count(o => o.PendingWrite),

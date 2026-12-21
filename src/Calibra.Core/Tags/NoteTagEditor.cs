@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Calibra.Core.Tags;
 
 /// <summary>
-/// Changes the machine tag inside an exercise's notes while leaving the rest of the text untouched.
+/// Changes the machine tag (#brand:{name}) inside an exercise's notes while leaving the rest of the text untouched.
 /// Hevy stores an exercise's notes as a list ("pinned_notes"); this works on the list of note contents.
 /// </summary>
 public static class NoteTagEditor
@@ -60,12 +60,12 @@ public static class NoteTagEditor
         {
             if (updated.Count == 0)
             {
-                updated.Add("#" + normalizedTag);
+                updated.Add(TagParser.Format(normalizedTag));
             }
             else
             {
                 var last = updated[^1];
-                updated[^1] = last.Length == 0 ? "#" + normalizedTag : last.TrimEnd() + " #" + normalizedTag;
+                updated[^1] = last.Length == 0 ? TagParser.Format(normalizedTag) : last.TrimEnd() + " " + TagParser.Format(normalizedTag);
             }
         }
 
@@ -87,10 +87,10 @@ public static class NoteTagEditor
     }
 
     private static Regex TagPattern(string tag) =>
-        new($@"(?<![\p{{L}}\p{{N}}_#])#{Regex.Escape(tag)}(?![\p{{L}}\p{{N}}-])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        new($@"(?<![\p{{L}}\p{{N}}_#])#{Regex.Escape(TagParser.Prefix + tag)}(?![\p{{L}}\p{{N}}-])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static string ReplaceTag(string note, string oldTag, string newTag) =>
-        TagPattern(oldTag).Replace(note, "#" + newTag, 1);
+        TagPattern(oldTag).Replace(note, TagParser.Format(newTag), 1);
 
     private static string RemoveTag(string note, string tag)
     {

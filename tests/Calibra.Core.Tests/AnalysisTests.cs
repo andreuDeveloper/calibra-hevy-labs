@@ -195,7 +195,7 @@ public class ProfileResolverTests
     public void Tag_wins_over_manual()
     {
         var key = new OccurrenceKey("w", 0);
-        var r = Resolver(new() { [key] = new StoredAssignment(Hammer, AssignmentSource.Manual) }).Resolve(key, "T1", ["#matrix"]);
+        var r = Resolver(new() { [key] = new StoredAssignment(Hammer, AssignmentSource.Manual) }).Resolve(key, "T1", ["#brand:matrix"]);
         Assert.Equal(Matrix, r.ProfileId);
         Assert.Equal(AssignmentSource.Tag, r.Source);
     }
@@ -205,14 +205,14 @@ public class ProfileResolverTests
     {
         var key = new OccurrenceKey("w", 0);
         var r = Resolver(new() { [key] = new StoredAssignment(Hammer, AssignmentSource.Manual, OverridesTag: true) })
-            .Resolve(key, "T1", ["#matrix"]);
+            .Resolve(key, "T1", ["#brand:matrix"]);
         Assert.Equal(Hammer, r.ProfileId);
     }
 
     [Fact]
     public void Alias_resolves()
     {
-        var r = Resolver().Resolve(new OccurrenceKey("w", 0), "T1", ["#mtx"]);
+        var r = Resolver().Resolve(new OccurrenceKey("w", 0), "T1", ["#brand:mtx"]);
         Assert.Equal(Matrix, r.ProfileId);
     }
 
@@ -227,16 +227,16 @@ public class ProfileResolverTests
     [Fact]
     public void Unknown_tags_reported_and_base_used()
     {
-        var r = Resolver().Resolve(new OccurrenceKey("w", 0), "T1", ["#pr #technogym"]);
+        var r = Resolver().Resolve(new OccurrenceKey("w", 0), "T1", ["#pr #brand:technogym"]);
         Assert.Null(r.ProfileId);
         Assert.Equal(AssignmentSource.Base, r.Source);
-        Assert.Equal(["pr", "technogym"], r.UnknownTags);
+        Assert.Equal(["technogym"], r.UnknownTags);
     }
 
     [Fact]
     public void Tag_of_other_exercise_does_not_match()
     {
-        var r = Resolver().Resolve(new OccurrenceKey("w", 0), "T2", ["#matrix"]);
+        var r = Resolver().Resolve(new OccurrenceKey("w", 0), "T2", ["#brand:matrix"]);
         Assert.Null(r.ProfileId);
     }
 }
