@@ -9,6 +9,8 @@ public static class Uncertainty
 {
     public const double Threshold = 0.20;
     public static readonly TimeSpan Window = TimeSpan.FromDays(56);
+    private const double NeighbourTolerance = 0.10;
+    private const int SparsePeers = 4;
 
     /// <param name="sessions">All sessions of one exercise with their resolved profile (null = base).</param>
     /// <param name="factors">Factor of each profile relative to base (base itself is 1).</param>
@@ -19,11 +21,21 @@ public static class Uncertainty
         var result = new List<UncertainSession>();
         foreach (var (point, profileId) in sessions)
         {
-            var peers = sessions
-                .Where(s => s.ProfileId == profileId && s.Point.Key != point.Key
-                            && (s.Point.Date - point.Date).Duration() <= Window)
-                .Select(s => s.Point.E1Rm)
+            var same = sessions
+                .Where(s => s.ProfileId == profileId && s.Point.Key != point.Key)
+                .Select(s => s.Point)
                 .ToList();
+
+            // A weight the previous or next session repeats is a new level (progress, or a change the
+            // change detector handles), not a one-off.
+            var previous = same.Where(s => s.Date < point.Date).MaxBy(s => s.Date);
+            var next = same.Where(s => s.Date > point.Date).MinBy(s => s.Date);
+            if (Agrees(point, previous) || Agrees(point, next)) continue;
+
+            // Compare with the sessions around it; after a long break, with the closest ones in time.
+            var peers = same.Where(s => (s.Date - point.Date).Duration() <= Window).Select(s => s.E1Rm).ToList();
+            if (peers.Count < 3)
+                peers = same.OrderBy(s => (s.Date - point.Date).Duration()).Take(SparsePeers).Select(s => s.E1Rm).ToList();
             if (peers.Count < 3) continue;
 
             var expected = Strength.Median(peers);
@@ -49,4 +61,7 @@ public static class Uncertainty
         }
         return result;
     }
+
+    private static bool Agrees(SessionPoint point, SessionPoint? neighbour) =>
+        neighbour is not null && Math.Abs(point.E1Rm / neighbour.E1Rm - 1) <= NeighbourTolerance;
 }

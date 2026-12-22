@@ -256,4 +256,16 @@ public class UncertaintyTests
         Assert.Equal(25, u.E1Rm);
         Assert.Equal(p, u.SuggestedProfileId);
     }
+
+    [Fact]
+    public void Progress_held_next_session_is_not_flagged_but_an_old_isolated_session_is()
+    {
+        // One session in January on another machine, then months of training that ends with a step up.
+        var days = new[] { 0, 238, 245, 251, 259, 266, 273, 281, 288, 325, 332, 339, 346 };
+        var e1Rm = new[] { 32.25, 67.5, 67.5, 77, 70, 77, 77, 84.5, 63, 78.75, 78.75, 94.5, 96.75 };
+        var sessions = days.Select((d, i) => (Pts.P(d, e1Rm[i], i.ToString()), (Guid?)null)).ToList();
+
+        var u = Assert.Single(Uncertainty.Find(sessions, new Dictionary<Guid, double>()));
+        Assert.Equal(32.25, u.E1Rm);
+    }
 }
