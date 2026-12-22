@@ -125,4 +125,4 @@ The public instance runs on Render's free plan (`render.yaml`) with a free Neon 
 
 ---
 
-*Independent project, not affiliated with Hevy.*
+*Independent project, not affiliated with Hevy. [MIT License](LICENSE).*
