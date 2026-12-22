@@ -35,9 +35,9 @@ import { Component, computed, input } from '@angular/core';
     </figure>
   `,
   styles: `
-    :host { display: inline-block; }
+    :host { display: inline-block; flex: 0 1 150px; min-width: 0; }
     .stack { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    svg { display: block; overflow: visible; }
+    svg { display: block; overflow: visible; width: 100%; max-width: 150px; height: auto; }
     .rod { fill: var(--line-strong); }
     .top { fill: var(--frame); }
     .selector { fill: var(--steel); }
@@ -51,8 +51,8 @@ import { Component, computed, input } from '@angular/core';
     figcaption { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
     .kg-big { font-variation-settings: "wdth" 62; font-weight: 800; font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums; }
     .unit { font-size: 18px; font-weight: 600; color: var(--steel); }
-    .what { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; max-width: 180px; }
-    .edge { width: 4px; height: 14px; flex: none; }
+    .what { display: block; font-weight: 600; font-size: 14px; line-height: 1.3; max-width: 180px; }
+    .edge { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; }
   `,
 })
 export class WeightStack {

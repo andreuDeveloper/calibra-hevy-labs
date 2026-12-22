@@ -22,7 +22,7 @@ import { WriteDialogComponent } from './shared/write-dialog';
             <a routerLink="/review" routerLinkActive="active">{{ 'Review' | t }} @if (reviewCount()) { <span class="count">{{ reviewCount() }}</span> }</a>
             <a routerLink="/converter" routerLinkActive="active">{{ 'Converter' | t }}</a>
             <a routerLink="/machines" routerLinkActive="active">{{ 'Machines' | t }}</a>
-            <a routerLink="/settings" routerLinkActive="active">{{ 'Settings' | t }}</a>
+            <a routerLink="/settings" routerLinkActive="active">{{ 'Account' | t }}</a>
           </nav>
           <div class="status">
             @if (me()?.isDemo) {
@@ -55,7 +55,7 @@ import { WriteDialogComponent } from './shared/write-dialog';
         <a routerLink="/review" routerLinkActive="active">{{ 'Review' | t }} @if (reviewCount()) { <span class="count">{{ reviewCount() }}</span> }</a>
         <a routerLink="/converter" routerLinkActive="active">{{ 'Convert' | t }}</a>
         <a routerLink="/machines" routerLinkActive="active">{{ 'Machines' | t }}</a>
-        <a routerLink="/settings" routerLinkActive="active">{{ 'Settings' | t }}</a>
+        <a routerLink="/settings" routerLinkActive="active">{{ 'Account' | t }}</a>
       </nav>
     }
 

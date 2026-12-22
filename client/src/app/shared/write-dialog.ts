@@ -42,7 +42,7 @@ export class WriteDialog {
                 }
               </ul>
             }
-            <p class="small muted">{{ 'Every change is logged in the write history in Settings, where you can undo it.' | t }}</p>
+            <p class="small muted">{{ 'Every change is logged in the write history in Account, where you can undo it.' | t }}</p>
             <div class="row" style="justify-content:flex-end"><button class="btn primary" (click)="close()">{{ 'Done' | t }}</button></div>
           } @else if (preview(); as p) {
             @if (toWrite().length === 0) {

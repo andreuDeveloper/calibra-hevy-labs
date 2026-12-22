@@ -3,7 +3,7 @@ import { ES } from './i18n-es';
 
 /**
  * Two languages: English (the source text) and Spanish. The language is picked once at startup, from the
- * choice saved in Settings or else the browser's preferred languages; changing it reloads the page.
+ * choice saved from the top bar or else the browser's preferred languages; changing it reloads the page.
  * Texts are looked up by their English wording, so a missing translation falls back to English.
  */
 export type Lang = 'en' | 'es';
