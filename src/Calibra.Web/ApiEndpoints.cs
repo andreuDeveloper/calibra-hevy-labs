@@ -34,6 +34,9 @@ public static class ApiEndpoints
             var user = await ctx.CurrentAsync(db);
             if (user is null)
                 return Results.Ok(new { authenticated = false, hevyConfigured = opt.Value.IsConfigured });
+            var syncing = queue.IsPending(user.Id);
+            // While a sync runs, how many workouts are already stored: the first import shows it as progress.
+            int? imported = syncing ? await db.Workouts.CountAsync(w => w.UserId == user.Id, ctx.RequestAborted) : null;
             return Results.Ok(new
             {
                 authenticated = true,
@@ -43,7 +46,8 @@ public static class ApiEndpoints
                 isDemo = user.IsDemo,
                 connected = user.IsDemo || user.RefreshToken is not null,
                 lastSyncAt = user.LastSyncAt,
-                syncing = queue.IsPending(user.Id),
+                syncing,
+                importedWorkouts = imported,
                 syncError = user.LastSyncError,
             });
         });

@@ -30,7 +30,21 @@ import { seriesColor } from '../shared/chart';
         @if (d.workoutCount === 0) {
           <div class="card empty">
             @if (session.me()?.syncing) {
-              <p>{{ 'Importing your workouts from Hevy. This takes a few seconds per hundred workouts.' | t }}</p>
+              <div class="importing" role="status">
+                <div class="lift" aria-hidden="true">
+                  @for (p of plates; track p) { <span [style.animation-delay]="p * 120 + 'ms'"></span> }
+                </div>
+                <div>
+                  <p>{{ 'Importing your workouts from Hevy. This takes a few seconds per hundred workouts.' | t }}</p>
+                  <p class="small muted count">
+                    @if (session.me()?.importedWorkouts) {
+                      {{ session.me()?.importedWorkouts | tn: '{n} workout imported so far' : '{n} workouts imported so far' }}
+                    } @else {
+                      {{ 'Connecting to Hevy…' | t }}
+                    }
+                  </p>
+                </div>
+              </div>
             } @else {
               <p>{{ 'No workouts yet. Log one in Hevy, then sync.' | t }}</p>
               <button class="btn primary" (click)="session.sync()">{{ 'Sync with Hevy' | t }}</button>
@@ -75,6 +89,20 @@ import { seriesColor } from '../shared/chart';
     </main>
   `,
   styles: `
+    /* A small weight stack: plates light up from the top one by one, like the pin going down. */
+    .importing { display: flex; align-items: center; gap: 20px; }
+    .importing .count { margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .lift { display: flex; flex-direction: column; gap: 3px; flex: none; padding: 0 6px; border-left: 2px solid var(--line-strong); border-right: 2px solid var(--line-strong); }
+    .lift span { display: block; width: 38px; height: 6px; border-radius: 1.5px; background: var(--plate-2); border: 1px solid var(--line-strong); animation: plate 1.6s ease-in-out infinite; }
+    @keyframes plate {
+      0%, 15% { background: var(--plate-2); border-color: var(--line-strong); }
+      35%, 65% { background: var(--pin); border-color: #b98b00; }
+      85%, 100% { background: var(--plate-2); border-color: var(--line-strong); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .lift span { animation: none; }
+      .lift span:nth-child(-n + 3) { background: var(--pin); border-color: #b98b00; }
+    }
     .ex { display: grid; grid-template-columns: minmax(200px, 1fr) auto; gap: 12px 24px; align-items: center; padding: 16px 20px; color: inherit; text-decoration: none; }
     .ex:hover { background: var(--plate-2); }
     .ex:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -91,6 +119,7 @@ export class HomePage {
   readonly session = inject(Session);
   private api = inject(Api);
   readonly data = signal<Overview | null>(null);
+  readonly plates = [0, 1, 2, 3, 4, 5];
   readonly error = signal<string | null>(null);
   readonly machines = computed(() => this.data()?.exercises ?? []);
 

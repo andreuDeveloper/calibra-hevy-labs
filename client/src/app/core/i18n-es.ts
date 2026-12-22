@@ -96,6 +96,9 @@ export const ES: Record<string, string> = {
   '{n} workouts from {from} to {to}': '{n} entrenos del {from} al {to}',
   'Review {n} finding': 'Revisar {n} hallazgo',
   'Review {n} findings': 'Revisar {n} hallazgos',
+  '{n} workout imported so far': '{n} entreno importado de momento',
+  '{n} workouts imported so far': '{n} entrenos importados de momento',
+  'Connecting to Hevy…': 'Conectando con Hevy…',
   'Importing your workouts from Hevy. This takes a few seconds per hundred workouts.':
     'Importando tus entrenos de Hevy. Tarda unos segundos por cada cien entrenos.',
   'No workouts yet. Log one in Hevy, then sync.': 'Todavía no hay entrenos. Registra uno en Hevy y sincroniza.',

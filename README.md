@@ -4,6 +4,8 @@
 
 Built for **Hevy Labs** (First Edition, 2026).
 
+**Try it: [calibra-hz83.onrender.com](https://calibra-hz83.onrender.com)**. Sign in with your Hevy account, or choose *Try it with sample workouts* to explore without one. **It runs as a Docker container on a free server, with a free database. Both sleep when idle, so waking them up can take up to a minute.**
+
 ## The problem
 
 In Hevy, an exercise such as *Triceps Pushdown (Cable)* is a single exercise, no matter which machine you use. But every machine loads differently:
@@ -46,7 +48,12 @@ The public API can't add that field, but it can read and write the **exercise no
 1. **It reads your history.** After you sign in with Hevy, Calibra imports your workouts and looks only at exercises whose equipment is *Machine*.
 2. **It spots the jumps.** Sudden drops or rises that last, like five machines going down the same week, become a suggestion on the **Review** screen: *"Did you change gyms around 3 March?"* It also flags exercises that alternate between two weight levels, unknown tags and single sessions with an unusual weight. Nothing is split until you confirm.
 3. **You name the machine once.** "Matrix", "Hammer Select", "the cable by the window". Those sessions move to that machine, each machine keeps its own records, and Calibra offers to add `#brand:matrix` to the Hevy notes, with a preview of every change.
+
+   ![Review screen: four machines jumped on the same day, and the dialog to name the new machine](docs/gym-change-detection.png)
+
 4. **Progress reads true.** A conversion factor between machines (median estimated 1RM on each, from sessions close in time, shown with its confidence) joins them into one progress line. The **Converter** answers "40 kg on the old cable, what do I load here?".
+
+   ![Exercise page: the base machine and Matrix joined into one progress line](docs/triceps.sample-hist.gif)
 
 From then on, tagging a note in Hevy is enough: on the next sync the session goes to the right machine. If a session has no tag, it uses the machine you confirmed in Calibra, or the base exercise.
 

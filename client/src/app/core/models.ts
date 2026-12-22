@@ -11,6 +11,8 @@ export interface Me {
   connected?: boolean;
   lastSyncAt?: string | null;
   syncing?: boolean;
+  /** Workouts stored so far, only while a sync runs. */
+  importedWorkouts?: number | null;
   syncError?: string | null;
 }
 
