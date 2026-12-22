@@ -6,6 +6,19 @@ Built for **Hevy Labs** (First Edition, 2026).
 
 **Try it: [calibra-hz83.onrender.com](https://calibra-hz83.onrender.com)**. Sign in with your Hevy account, or choose *Try it with sample workouts* to explore without one. **It runs as a Docker container on a free server, with a free database. Both sleep when idle, so waking them up can take up to a minute.**
 
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="https://calibra-hz83.onrender.com"><img src="docs/screens/welcome.png" alt="Calibra welcome page"></a><br><b>Welcome.</b> Sign in with Hevy or try the sample workouts.</td>
+    <td width="50%" valign="top"><a href="https://calibra-hz83.onrender.com"><img src="docs/screens/review.png" alt="Review screen with a detected gym change"></a><br><b>Review.</b> Calibra finds the jumps in your history and asks before splitting anything.</td>
+  </tr>
+  <tr>
+    <td valign="top"><a href="https://calibra-hz83.onrender.com"><img src="docs/screens/exercises.png" alt="Machine exercises with their machines"></a><br><b>Exercises.</b> Every machine exercise with its machines, records and conversion factor.</td>
+    <td valign="top"><a href="https://calibra-hz83.onrender.com"><img src="docs/screens/exercise.png" alt="Exercise page with one progress line across two machines"></a><br><b>Exercise.</b> Two machines joined into one progress line.</td>
+  </tr>
+</table>
+
+*Screenshots from the sample workouts.*
+
 ## The problem
 
 In Hevy, an exercise such as *Triceps Pushdown (Cable)* is a single exercise, no matter which machine you use. But every machine loads differently:
