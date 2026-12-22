@@ -101,6 +101,8 @@ dotnet user-secrets --project src/Calibra.Web set "Hevy:ClientSecret" "<client s
 
 In production use the environment variables `Hevy__ClientId` and `Hevy__ClientSecret`. `docker build -t calibra .` builds everything and runs the tests. The container listens on port 8080 and keeps its data in `/data`.
 
+The public instance runs on Render's free plan (`render.yaml`) with a free Neon Postgres database: set `Database__Provider=postgres` and `ConnectionStrings__Default` to the database URL. With Postgres the encryption keys are stored in the database too, so nothing depends on the container's disk. The free plan sleeps after 15 idle minutes, so the first page load can take up to a minute.
+
 ---
 
 *Independent project, not affiliated with Hevy.*

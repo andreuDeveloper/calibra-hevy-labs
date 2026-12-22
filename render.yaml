@@ -1,0 +1,22 @@
+# Render blueprint: one free Docker web service. The database is an external Postgres (e.g. Neon free),
+# because Render's free services have no persistent disk.
+# Secrets are marked sync: false, so Render asks for them in the dashboard and they never live in the repo.
+services:
+  - type: web
+    name: calibra
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/me
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: Database__Provider
+        value: postgres
+      - key: ConnectionStrings__Default
+        sync: false
+      - key: Hevy__ClientId
+        sync: false
+      - key: Hevy__ClientSecret
+        sync: false

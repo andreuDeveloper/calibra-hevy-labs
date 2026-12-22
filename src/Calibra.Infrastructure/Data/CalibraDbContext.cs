@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Calibra.Infrastructure.Data;
 
-public class CalibraDbContext(DbContextOptions<CalibraDbContext> options) : DbContext(options)
+public class CalibraDbContext(DbContextOptions<CalibraDbContext> options) : DbContext(options), IDataProtectionKeyContext
 {
+    /// <summary>Data-protection keys, used when the host has no persistent disk (see Program.cs).</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<CachedWorkout> Workouts => Set<CachedWorkout>();
     public DbSet<CachedTemplate> Templates => Set<CachedTemplate>();
@@ -82,6 +85,17 @@ public class CalibraDbContext(DbContextOptions<CalibraDbContext> options) : DbCo
             }
         }
     }
+
+    /// <summary>Postgres timestamptz only takes UTC offsets, and Hevy dates may carry another one.</summary>
+    protected override void ConfigureConventions(ModelConfigurationBuilder c)
+    {
+        if (!Database.IsNpgsql()) return;
+        c.Properties<DateTimeOffset>().HaveConversion<UtcDateTimeOffsetConverter>();
+    }
+
+    private sealed class UtcDateTimeOffsetConverter()
+        : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTimeOffset, DateTimeOffset>(
+            v => v.ToUniversalTime(), v => v);
 
     public async Task BumpVersionAsync(Guid userId, CancellationToken ct = default) =>
         await Users.Where(u => u.Id == userId)

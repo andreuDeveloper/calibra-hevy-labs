@@ -13,19 +13,22 @@ var builder = WebApplication.CreateBuilder(args);
 var config = builder.Configuration;
 
 // ---------- Database ----------
-var provider = config["Database:Provider"] ?? "sqlite";
+var usePostgres = (config["Database:Provider"] ?? "sqlite").Equals("postgres", StringComparison.OrdinalIgnoreCase);
 var connection = config.GetConnectionString("Default") ?? "Data Source=calibra.db";
+if (usePostgres) connection = PostgresConnection.Normalize(connection);
 builder.Services.AddDbContext<CalibraDbContext>(o =>
 {
-    if (provider.Equals("postgres", StringComparison.OrdinalIgnoreCase)) o.UseNpgsql(connection);
+    if (usePostgres) o.UseNpgsql(connection);
     else o.UseSqlite(connection);
 });
 
 // ---------- Data protection (encrypts Hevy tokens and the auth cookie) ----------
-var keysPath = config["DataProtection:KeysPath"] ?? Path.Combine(builder.Environment.ContentRootPath, "keys");
-builder.Services.AddDataProtection()
-    .SetApplicationName("Calibra")
-    .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+// With Postgres the keys live in the database, so hosts without a persistent disk (Render free) keep them
+// across restarts. With SQLite they stay in files next to the database.
+var dataProtection = builder.Services.AddDataProtection().SetApplicationName("Calibra");
+if (usePostgres) dataProtection.PersistKeysToDbContext<CalibraDbContext>();
+else dataProtection.PersistKeysToFileSystem(new DirectoryInfo(
+    config["DataProtection:KeysPath"] ?? Path.Combine(builder.Environment.ContentRootPath, "keys")));
 
 // ---------- Auth: cookie session; Hevy OAuth is handled by AuthEndpoints ----------
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
